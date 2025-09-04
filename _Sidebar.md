@@ -21,3 +21,4 @@
 ### Miscellaneous 
 ***
 ### Coding Principles & Practices
+- [[Timestamp Naming Standard]]
