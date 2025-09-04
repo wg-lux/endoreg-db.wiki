@@ -1,5 +1,6 @@
 ###  Optimization Documentation
 - [[Complete Optimiztion Project Report]]
+- [[Test Performance Optimization Guide]]
 - [[Test Performance Optimization ‐ Succes Summary]]
 - [[Test Performance Optimization: Complete Implementation Summary]]
 - [[Test Suite Optimization ‐ Final Status Report]]
