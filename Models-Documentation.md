@@ -1,11 +1,11 @@
 ### Go to repo
-**cd endoreg-db**
+```cd endoreg-db```
 
 ### Clean previous build output
-**rm -rf docs/production/html docs/production/doctrees docs/production/api**
+```rm -rf docs/production/html docs/production/doctrees docs/production/api```
 
 ### Re-generate API stubs for your models into docs/production/api
-**sphinx-apidoc -f -e -o docs/production/api endoreg_db/models**
+```sphinx-apidoc -f -e -o docs/production/api endoreg_db/models```
 
 ### Build the HTML site
-**Run python3 -m http.server --directory docs/production/html 8000 **
+```Run python3 -m http.server --directory docs/production/html 8000```
