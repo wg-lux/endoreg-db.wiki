@@ -5,7 +5,8 @@
 - [[Test Suite Optimization ‐ Final Status Report]]
 - [[Test Suite Analysis & Optimization Plan]]
 ***
-###  Migration Documentation
+###  Models and Migration Documentation
+- [[Models Documentation]]
 - [[Test Migration & Optimization Report]]
 - [[Test Migration Success Summary]]
 ***
