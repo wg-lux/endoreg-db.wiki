@@ -30,5 +30,7 @@ python manage.py makemigrations endoreg_db
 python manage.py migrate
  ```
 ### Relevant Paths and [Commit](https://github.com/wg-lux/endoreg-db/commit/8182845a8b03fa5cc6b413f6545042e600d428e4#diff-25f03a23a6a7669e5cfb6aa7c839592c39ae90308e303b8c2b8122413dba11cd)
+```
 * endoreg_db/codemods/rename_datetime_fields.py
 * endoreg_db/renames.yml
+```
