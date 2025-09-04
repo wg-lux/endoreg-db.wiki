@@ -19,3 +19,5 @@
 - [[Date and Time Standardization for Models]]
 ***
 ### Miscellaneous 
+***
+### Coding Principles & Practices
