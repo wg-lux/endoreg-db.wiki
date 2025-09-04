@@ -3,6 +3,7 @@
 - [[Test Performance Optimization ‐ Succes Summary]]
 - [[Test Performance Optimization: Complete Implementation Summary]]
 - [[Test Suite Optimization ‐ Final Status Report]]
+- [[Test Suite Analysis & Optimization Plan]]
 ***
 ###  Migration Documentation
 - [[Test Migration & Optimization Report]]
