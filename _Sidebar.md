@@ -23,8 +23,15 @@
 - [[Run Production Server]] 
 - [[Date and Time Standardization for Models]]
 ***
-### Miscellaneous 
-- [[Requirement System Guide]]
+### Keycloak 
+- [[How to Create a New Account for Keycloak + Nextcloud]]
+- [[Integration with the frontend]]
+- [[Merging Multi-User Accounts in Nextcloud // current options]]
+- [[New user login steps for keycloak and nextcloud]]
+- [[keycloak integration with backend endpoint]]
 ***
 ### Coding Principles & Practices
 - [[Timestamp Naming Standard]]
+### Miscellaneous 
+- [[Requirement System Guide]]
+***
