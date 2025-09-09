@@ -36,7 +36,7 @@
 
 ### Figures
 - [[Coloreg]]
-- [[Abkürzungen]]
+- [[EndoReg Framework]]
 ***
 
 ### Miscellaneous 
