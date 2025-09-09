@@ -32,6 +32,12 @@
 ***
 ### Coding Principles & Practices
 - [[Timestamp Naming Standard]]
+***
+
+### Figures
+- [[Coloreg]]
+***
+
 ### Miscellaneous 
 - [[Requirement System Guide]]
 ***
