@@ -14,7 +14,7 @@
 
 ***
 ###  Pipeline Documentation
-- [[Pipeline Documentation for **process_video_dir.py**]]
+- [[Pipeline Documentation for process_video_dir.py]]
 
 ***
 ###  API Documentation
