@@ -37,6 +37,7 @@
 ### Figures
 - [[Coloreg]]
 - [[EndoReg Framework]]
+- [[EndoReg Data Collection Workflow]]
 ***
 
 ### Miscellaneous 
