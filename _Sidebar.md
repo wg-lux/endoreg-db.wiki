@@ -37,6 +37,7 @@
 ### Coding Principles & Practices
 - [[Timestamp Naming Standard]]
 - [[Views and Viewset]]
+- [[ML Model CUDA Report]]
 ***
 
 ### Figures
