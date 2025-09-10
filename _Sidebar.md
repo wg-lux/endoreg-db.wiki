@@ -36,6 +36,7 @@
 ***
 ### Coding Principles & Practices
 - [[Timestamp Naming Standard]]
+- [[Views and Viewset]]
 ***
 
 ### Figures
