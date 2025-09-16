@@ -1,7 +1,7 @@
 ## How to integrate django/bbackend end point with keycloak
 This guide explains how to protect a **single backend API endpoint** for example  (`/api/videos/`) using Keycloak. When the endpoint is accessed in a browser, 
 the user is first redirected to Keycloak login. After successful login, they are redirected back to the same endpoint.
-For frontend and backend togetehr integration, modification are required
+For frontend and backend together integration, modification are required
 ## Follow these steps to set up Keycloak before integrating with your Django app.
 
 ## 1. Create a Realm
