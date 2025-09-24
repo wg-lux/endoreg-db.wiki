@@ -29,6 +29,7 @@
 - [[Date and Time Standardization for Models]]
 ***
 ### Keycloak 
+- [[Keycloak - 24.09.2025]]
 - [[How to Create a New Account for Keycloak + Nextcloud]]
 - [[Integration with the frontend]]
 - [[Merging Multi-User Accounts in Nextcloud // current options]]
