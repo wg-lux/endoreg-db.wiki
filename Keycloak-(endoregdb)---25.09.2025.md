@@ -1,9 +1,11 @@
 ## Keycloak setup for EndoregDb
 
 ### Required Dependencies
+
 ```  "oauth2-proxy>=1.0.11",
     "python-jose[cryptography]>=3.5.0",
-    "mozilla-django-oidc>=4.0.1 ```
+    "mozilla-django-oidc>=4.0.1 
+```
 
 ## Step 01
 
