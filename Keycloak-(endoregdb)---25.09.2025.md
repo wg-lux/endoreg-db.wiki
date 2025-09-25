@@ -4,7 +4,7 @@
 
 #### Approach
 
-We integrated Keycloak using a hybrid model-browser sessions via mozilla-django-oidc (a Django authentication app that implements the OIDC Authorization Code flow, handling the login/callback endpoints, token verification, and user creation/update) and JWT Bearer tokens for the SPA/client—then enforced access with a route→role policy (roles synced from Keycloak), so every /api/* call is both authenticated and authorized.
+We integrated Keycloak using a hybrid model-browser sessions via mozilla-django-oidc (a Django authentication app that implements the OIDC Authorization Code flow, handling the login/callback endpoints, token verification, and user creation/update) and JWT Bearer tokens for the SPA/client-then enforced access with a route role policy (roles synced from Keycloak), so every /api/* call is both authenticated and authorized.
      - **OIDC** : identity layer on top of OAuth2. It lets an app verify who the user is (authentication) and get basic profile info.
      - **JWT** : JSON Web Token, a signed JSON object (header.payload.signature) that the server can verify. Bearer means “whoever has the token can use it” (so keep it secret on the client).
 
