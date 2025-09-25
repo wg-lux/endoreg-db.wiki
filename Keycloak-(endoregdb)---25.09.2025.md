@@ -202,25 +202,33 @@ config/settings/base.py
 * Ensured ```Session + Auth middleware``` are present so OIDC session logins work.
 * (No Keycloak logic here; it’s the foundation that dev.py extends.)
 
+```
 endoreg_db/authz/backends.py
+```
 
 * Implemented ```KeycloakOIDCBackend``` (extends mozilla-django-oidc) for browser logins.
 * On login: creates/updates the Django user and syncs Keycloak realm roles into Django Groups (reads both roles and realm_access.roles claims).
 * Result: user’s Group names exactly mirror their Keycloak realm roles.
 
+```
 endoreg_db/authz/auth.py
+```
 
 * Implemented KeycloakJWTAuthentication for API clients (Bearer token).
 * Validates RS256 JWTs against the realm JWKS; maps the token’s subject/username to a Django user.
 * This is what lets the Vue SPA call /api/* with an Authorization: Bearer token instead of a browser session.
 
+```
 endoreg_db/authz/middleware.py
+```
 
 * LoginRequiredForAPIsMiddleware: for browser hits to /api/* without a session, redirect to /oidc/authenticate/?next=<original>.
 * If request has Authorization: Bearer …, it doesn’t redirect (API clients get 401/403 from DRF instead).
 * Adds ?next= so the user returns to the original API after successful login.
 
+```
 endoreg_db/authz/policy.py
+```
 
 * Central route→role policy (what needs data:read vs data:write), including:
 * patient-list → data:write (list)
@@ -230,17 +238,23 @@ endoreg_db/authz/policy.py
 * Fallback by HTTP method (GET→read, POST/PUT/PATCH/DELETE→write).
 * satisfies() enforces write ⇒ read (write grants read, not vice-versa).
 
+```
 endoreg_db/authz/permissions.py
+```
 
 * PolicyPermission: reads the current DRF route name and enforces policy.py using the user’s Django Group names (synced from Keycloak).
 * Integrates with is_debug_mode() to allow everything in your “open” dev settings (that’s what caused reads to pass earlier). In your secure dev settings you switched this off so policy is enforced.
 
+```
 endoreg_db/utils/permissions.py
+```
 
 * Implemented is_debug_mode() (checks env + settings + pytest) and logs clearly whether auth is disabled.
 * (You used this to quickly verify why DEBUG was bypassing auth and later created a secure variant where it doesn’t.)
 
+```
 endoreg_db/authz/management/commands/list_routes.py
+```
 
 * Management command to list DRF route names so you can map them in policy.py accurately.
 * Helps avoid guessing "<basename>-list" / "<basename>-detail" names.
@@ -249,7 +263,8 @@ endoreg_db/authz/management/commands/list_routes.py
 
 In  host project (lx_annotate.urls),  include these under the /api/ prefix so the SPA routes (e.g. /patienten) and API routes (e.g. /api/patients/) don’t clash
 
-```
+
+
 ## How to secure a new route
 
 1. Give the route a name
