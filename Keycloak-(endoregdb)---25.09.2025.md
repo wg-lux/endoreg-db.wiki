@@ -2,7 +2,7 @@
 
 ## Step 01
 
-Realm : ``` EndoregDb ```
+### Realm : ``` EndoregDb ```
 
 why:
   - isolate ```users/roles/clients``` for this project.
@@ -15,7 +15,7 @@ how:
 
 ## Step 02
 
-Realm Roles
+### Realm Roles
 
 why: 
   - backend authorization policy checks these.
@@ -29,7 +29,7 @@ note: Policy uses rule ```write ⇒ read``` (write grants read).
 
 ## Step 03
 
-Groups (Optional but recommended)
+### Groups (Optional but recommended)
 
 why:
   - assign roles once to a group; add users to groups later.
@@ -43,7 +43,7 @@ how:
 
 ## Step 04
 
-Users (example test users - we are using role mapping)
+### Users (example test users - we are using role mapping)
 
 why:
   - validate ```read vs write``` access quickly.
@@ -58,7 +58,7 @@ how:
 
 ## Step 05
 
-Backend Client (Django session login)
+### Backend Client (Django session login)
 
 why:
   - browser login via ```/oidc/authenticate`` with server-side session.
@@ -80,7 +80,7 @@ how:
 
 ## Step 06 (late)
 
-Frontend SPA Client (Vue + keycloak-js + PKCE)
+### Frontend SPA Client (Vue + keycloak-js + PKCE)
 
 why:
    token-based SPA auth without double login; PKCE for public clients.
@@ -99,7 +99,7 @@ how:
 
 ## Step 07
 
-Protocol Mapper “roles” (add to BOTH clients)
+### Protocol Mapper “roles” (add to BOTH clients)
 
 why:
   - put realm roles in a simple `roles` claim.
@@ -119,7 +119,7 @@ how:
 
 ## Step 09
 
-Values to copy into apps
+### Values to copy into apps
 
 #### Backend (Django endoreg-db):
  ```
@@ -163,11 +163,11 @@ Values to copy into apps
 
 ## Integration In EndoregDB
 
-Relevant Commits:
+###  Relevant Commits:
 * [First](https://github.com/wg-lux/endoreg-db/commit/3187436ab8839113b1f214d73ef5c4941c8b7708#diff-2ff0f1a98015269a438a4996dfaa3044f7e75d74a1c41564affe6f00bef0e54a)
 * [Second](https://github.com/wg-lux/endoreg-db/commit/c74d067ebb05891a07f77ceb12aa22b2200ebb5b)
 
-Paths:
+### Paths:
 ```
 config/settings/keycloak.py
 
