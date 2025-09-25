@@ -155,4 +155,13 @@ Values to copy into apps
   VITE_API_TIMEOUT=30000
 ```
 
+## Keycloak: create roles, users, and assign roles (no groups)
+
+Make sure you’re in the right realm
+Create realm roles
+Create users
+Assign roles directly to users (no groups)
+   Users → Role mapping tab → Switch to Realm roles tab → Search for role Assign
+
+
 
