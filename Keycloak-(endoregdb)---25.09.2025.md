@@ -1,5 +1,10 @@
 ## Keycloak setup for EndoregDb
 
+### Required Dependencies
+```  "oauth2-proxy>=1.0.11",
+    "python-jose[cryptography]>=3.5.0",
+    "mozilla-django-oidc>=4.0.1"```
+
 ## Step 01
 
 ### Realm : ``` EndoregDb ```
@@ -52,9 +57,9 @@ how:
   - Users → Add user → Username → ```first_user```  → Create
   - Users → ```first_user``` → Credentials → Set password (Temporary: OFF) → Save
   - Users → ```first_user``` → Groups → “Join” → Readers   (or Role mappings → assign data:read)
-  - Users → “Add user” → Username: next_user → Create
-  - Users → next_user → Credentials → Set password (Temporary: OFF) → Save
-  - Users → next_user → Groups → “Join” → Editors   (or Role mappings → assign data:write)
+  - Users → “Add user” → Username: ```next_user``` → Create
+  - Users → ```next_user``` → Credentials → Set password (Temporary: OFF) → Save
+  - Users → ```next_user``` → Groups → “Join” → Editors   (or Role mappings → assign data:write)
 
 ## Step 05
 
@@ -65,17 +70,19 @@ why:
 
 how:
   - Clients → Create client
-  - Client ID: endoregdb-api
+  - Client ID: ```endoregdb-api```
   - (OIDC) → Next
-  - Client authentication: ON      # Confidential client
-  - Standard flow: ON
-  - Direct access grants: OFF      # optional
-  - Valid redirect URIs:           http://127.0.0.1:8000/oidc/callback/
-  - Post-logout redirect URIs:     http://127.0.0.1:8000/
-  - Web origins:                   http://127.0.0.1:8000
+  - Client authentication: ```ON```      # Confidential client
+  - Standard flow: ```ON```
+  - Direct access grants: ```OFF```      # optional
+  - Valid redirect URIs:           ```http://127.0.0.1:8000/oidc/callback/ ``` and  ```http://localhost:8000/oidc/callback/```
+  - Post-logout redirect URIs:     ```http://127.0.0.1:8000/```
+  - Web origins:                  ``` http://127.0.0.1:8000```
   - Save
-  - Clients → endoregdb-api → Credentials → copy the “Client secret”
-  - Keep default token signing algorithm RS256.
+  - Client Authenticator: ```Client Id and Secret```
+  - Client Secret: ```Generate```
+  - Clients → endoregdb-api → Credentials → copy the ```Client secret```
+  - Keep default token signing algorithm ```RS256```.
 
 
 ## Step 06 (late)
@@ -170,27 +177,32 @@ how:
 ### Paths:
 ```
 config/settings/keycloak.py
+```
 
-* Declared all Keycloak/OIDC constants: KEYCLOAK_BASE_URL, KEYCLOAK_REALM, OIDC_RP_CLIENT_ID/SECRET.
-* Set explicit provider endpoints (auth/token/userinfo/jwks), scopes, OIDC_RP_SIGN_ALGO="RS256", SSL verify flag, logout endpoints, and OIDC_AUTH_REQUEST_EXTRA_PARAMS={"prompt":"login"}.
-* Exposed EXTRA_INSTALLED_APPS (mozilla_django_oidc) and EXTRA_MIDDLEWARE (LoginRequiredForAPIsMiddleware) for dev settings to import.
+* Declared all ```Keycloak/OIDC``` constants: ```KEYCLOAK_BASE_URL, KEYCLOAK_REALM, OIDC_RP_CLIENT_ID/SECRET```.
+* Set explicit provider endpoints ```(auth/token/userinfo/jwks), scopes, OIDC_RP_SIGN_ALGO="RS256", SSL verify flag, logout endpoints```, and ```OIDC_AUTH_REQUEST_EXTRA_PARAMS={"prompt":"login"}```.
+* Exposed ```EXTRA_INSTALLED_APPS (mozilla_django_oidc)``` and ```EXTRA_MIDDLEWARE (LoginRequiredForAPIsMiddleware)``` for dev settings to import.
 
+```
 config/settings/dev.py
+```
 
-* Imported keycloak.py and merged its extras into INSTALLED_APPS and MIDDLEWARE.
-* Set auth backends: KeycloakOIDCBackend (browser OIDC) + Django model backend.
-* Set DRF defaults to SessionAuthentication + KeycloakJWTAuthentication and global permission to your PolicyPermission (and in your “looser” dev settings you later overrode to AllowAny, which is why DEBUG showed everything).
-* Passed through all OIDC settings from keycloak.py (login URLs, endpoints, flags).
+* Imported ```keycloak.py``` and merged its extras into ```INSTALLED_APPS and MIDDLEWARE```.
+* Set auth ```backends: KeycloakOIDCBackend``` (browser OIDC) + ```Django model backend```.
+* Set DRF defaults to ```SessionAuthentication + KeycloakJWTAuthentication``` and global permission to your ```PolicyPermission (and in your “looser” dev settings you later overrode to AllowAny, which is why DEBUG showed everything).
+* Passed through all ```OIDC``` settings from ```keycloak.py``` (login URLs, endpoints, flags).
 
+```
 config/settings/base.py
+```
 
-* Kept the common Django/DRF baseline used by all envs (apps, middleware, REST base config).
-* Ensured Session + Auth middleware are present so OIDC session logins work.
+* Kept the common Django/DRF baseline used by all ```envs``` (apps, middleware, REST base config).
+* Ensured ```Session + Auth middleware``` are present so OIDC session logins work.
 * (No Keycloak logic here; it’s the foundation that dev.py extends.)
 
 endoreg_db/authz/backends.py
 
-* Implemented KeycloakOIDCBackend (extends mozilla-django-oidc) for browser logins.
+* Implemented ```KeycloakOIDCBackend``` (extends mozilla-django-oidc) for browser logins.
 * On login: creates/updates the Django user and syncs Keycloak realm roles into Django Groups (reads both roles and realm_access.roles claims).
 * Result: user’s Group names exactly mirror their Keycloak realm roles.
 
