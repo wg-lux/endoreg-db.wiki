@@ -238,4 +238,70 @@ endoreg_db/authz/management/commands/list_routes.py
 In  host project (lx_annotate.urls),  include these under the /api/ prefix so the SPA routes (e.g. /patienten) and API routes (e.g. /api/patients/) don’t clash
 
 ```
+## How to secure a new route
+
+1. Give the route a name
+   - If it’s a ```path(...)```, set ```name="..."```.
+   - If it’s a DRF ```ViewSet``` route, the name is auto-generated:
+     ```
+     - list = "<basename>-list" (e.g. patient-list)
+     - detail = "<basename>-detail"
+     - @action(detail=False) = "<basename>-<action>"
+     - @action(detail=True) = "<basename>-<action>"
+     ```
+
+2. Map the route name to a role in endoreg_db/authz/policy.py
+   - Add (or update) an entry in REQUIRED_ROLES:
+    ```
+    REQUIRED_ROLES.update({
+    "my-new-route-name": "data:read",   # or "data:write"
+    })
+
+
+    ```
+   Notes:
+    - Anything not listed falls back to **DEFAULT_ROLE_BY_METHOD** (GET→read, POST/PUT/PATCH/DELETE→write).
+    - Our rule is write ⇒ read (write grants read). Read does not grant write.
+
+3. Make sure Keycloak has that role and the user gets it
+   - Realm role exists? **(data:read, data:write, or your custom role)**
+   - Assign it to the **user** or to a group (e.g., Readers/Editors).
+
+4. Ensure auth is actually enforced
+   - Auth is bypassed in your **debug-open** mode. For enforcement, run with **is_debug_mode() == False**
+   - (i.e., **DJANGO_DEBUG=0** and the secure settings module that doesn’t override DRF perms to AllowAny).
+   ´´´
+    export DJANGO_DEBUG=0     
+    python manage.py runserver
+   ´´´
+
+   
+   
+## How it works
+
+### 1) Login & sessions (browser)
+- Hitting `/api/*` **without** a session and **without** `Authorization: Bearer …` triggers `LoginRequiredForAPIsMiddleware`, which redirects to **`/oidc/authenticate/`** (from `mozilla-django-oidc`).
+- After you return from Keycloak at **`/oidc/callback/`**, Django sets a **session cookie**. From then on, browser requests use **`SessionAuthentication`**.
+
+### 2) Login & tokens (SPA / scripts / tools)
+- If the request includes an **`Authorization: Bearer <JWT>`** header, the middleware **does not redirect**.
+- DRF uses **`KeycloakJWTAuthentication`** to validate the JWT (issuer, audience, signature via JWKS).
+
+### 3) User → roles (synced from Keycloak)
+- On OIDC login, **`KeycloakOIDCBackend`** creates/updates the Django user and **syncs Keycloak realm roles into Django Groups**.
+- Group names **equal** the role strings from Keycloak (e.g. `data:read`, `data:write`).
+
+### 4) Authorization (per-route policy)
+- DRF applies **`PolicyPermission`**, which:
+  - Determines the **route name** via `resolver_match.url_name`.
+  - Looks up the required role in **`REQUIRED_ROLES`**, else falls back to **`DEFAULT_ROLE_BY_METHOD`**.
+  - Checks whether the user’s roles **satisfy** the required one (rule: **write ⇒ read**).
+
+### 5) Settings (where things live)
+- **Keycloak endpoints & credentials**: `config/settings/keycloak.py`
+- **Environment wiring** (add OIDC app/middleware/backends, DRF auth/permission classes): `config/settings/dev.py`
+- **Django base** (apps, core middleware, `ROOT_URLCONF`): `config/settings/base.py`
+
+
+
 
