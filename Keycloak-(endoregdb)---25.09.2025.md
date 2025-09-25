@@ -1,5 +1,35 @@
 ## Keycloak setup for EndoregDb
 
+### Introduction
+
+#### Approach
+
+We integrated Keycloak using a hybrid model-browser sessions via mozilla-django-oidc (a Django authentication app that implements the OIDC Authorization Code flow, handling the login/callback endpoints, token verification, and user creation/update) and JWT Bearer tokens for the SPA/client—then enforced access with a route→role policy (roles synced from Keycloak), so every /api/* call is both authenticated and authorized.
+     - **OIDC** : identity layer on top of OAuth2. It lets an app verify who the user is (authentication) and get basic profile info.
+     - **JWT** : JSON Web Token, a signed JSON object (header.payload.signature) that the server can verify. Bearer means “whoever has the token can use it” (so keep it secret on the client).
+
+#### Flow
+##### 1. Browser hits /api/* without a token
+   *  Middleware detects no Authorization: Bearer … and no session → redirect to Keycloak (/oidc/authenticate/).
+   *  User logs in at Keycloak → redirected back to /oidc/callback/.
+   *  mozilla-django-oidc verifies tokens, creates/updates the Django user, and syncs Keycloak realm roles → Django Groups.
+##### 2. SPA / tools call the API with a token
+   * The frontend sends each API call with Authorization: Bearer <JWT> from Keycloak; the backend simply checks that token (real, unexpired, signed by your Keycloak) and, if valid, lets the request through—no redirects.
+   * PKCE just means the SPA got that token securely without storing any client secret. 
+##### 3. Authorization on every request
+   * For every API request, DRF runs PolicyPermission.
+   * It figures out which endpoint you’re calling (e.g., patient-list).
+   * It checks policy.py to see what role is required for that endpoint.
+   * If the route isn’t listed, it uses method defaults: GET=read, POST/PUT/PATCH/DELETE=write.
+   * It compares that required role to the user’s roles (synced into Django Groups from Keycloak).
+   * If the user has the role, it’s allowed.
+   * And remember the rule: write ⇒ read (having data:write also counts as data:read).
+   * If not, the request gets 403 Forbidden.
+
+
+     
+
+
 ### Required Dependencies
 
 ```  "oauth2-proxy>=1.0.11",
