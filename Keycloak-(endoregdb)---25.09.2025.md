@@ -39,6 +39,32 @@
     "mozilla-django-oidc>=4.0.1 
 ```
 
+### To RUn
+
+```
+    export DJANGO_DEBUG=0     
+    python manage.py runserver
+
+```
+
+### To Clear the session 
+
+- Clear the session from the keycloak
+- and run in console of browser
+  
+```
+(function() {
+  function getCookie(name){return document.cookie.split('; ').find(r=>r.startsWith(name+'='))?.split('=')[1]}
+  const csrftoken = getCookie('csrftoken') || '';
+  fetch('/oidc/logout/', {
+    method:'POST', credentials:'include',
+    headers:{'Content-Type':'application/x-www-form-urlencoded','X-CSRFToken':csrftoken},
+    body:'next=/'
+  }).then(()=>location.href='/');
+})();
+  
+```
+
 ## Step 01
 
 ### Realm : ``` EndoregDb ```
