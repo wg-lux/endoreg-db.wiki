@@ -22,7 +22,7 @@ why:
 
 how:
   - Realm roles → Create role → Name: ``` data:read ```→ Save
-  - Realm roles → “Create role” → Name: ``` data:write ```→ Save
+  - Realm roles → Create role → Name: ``` data:write ```→ Save
 
 note: Policy uses rule ```write ⇒ read``` (write grants read).
 
@@ -35,8 +35,8 @@ why:
   - assign roles once to a group; add users to groups later.
 
 how:
-  - Groups → Create group → Name: Readers → Save
-  - Groups → Create group → Name: Editors → Save
+  - Groups → Create group → ```Name: Readers``` → Save
+  - Groups → Create group → ```Name: Editors``` → Save
   - Readers → Role mappings → Assign role (Realm roles tab) → select ```data:read``` → Assign
   - Editors → Role mappings → Assign role → select ```data:write``` → Assign
 
@@ -46,13 +46,13 @@ how:
 Users (example test users - we are using role mapping)
 
 why:
-  - validate read vs write access quickly.
+  - validate ```read vs write``` access quickly.
 
 how:
-  - Users → Add user → Username → first_user/next_user  → Create
-  - Users → first_user → Credentials → Set password (Temporary: OFF) → Save
-  - Users → first_user → Groups → “Join” → Readers   (or Role mappings → assign data:read)
-  - Users → “Add user” → Username: two → Create
+  - Users → Add user → Username → ```first_user```  → Create
+  - Users → ```first_user``` → Credentials → Set password (Temporary: OFF) → Save
+  - Users → ```first_user``` → Groups → “Join” → Readers   (or Role mappings → assign data:read)
+  - Users → “Add user” → Username: next_user → Create
   - Users → next_user → Credentials → Set password (Temporary: OFF) → Save
   - Users → next_user → Groups → “Join” → Editors   (or Role mappings → assign data:write)
 
