@@ -17,3 +17,10 @@
 * API lives under /api/... and is protected.
   -   IMPORTANT: For lx-annotate, we have to look for something that follows the routes procedure which is without /api/)
 * Minimal code touch in the SPA: add a small auth bootstrap (Keycloak init), an Axios interceptor for Authorization: Bearer, and a tiny can plugin for role checks.
+
+### Approach to implement
+
+* Keep the hybrid model approach, but have the SPA use tokens.
+* Browsers / admin pages (if you ever add them),  Django session via mozilla-django-oidc.
+* lx-annotate SPA, keycloak-js + PKCE (public client) to get an Access Token and call your Django API with Authorization: Bearer <JWT>.
+* Authorization stays centralized in Django via your route→role policy (policy.py) and PolicyPermission. Roles come from Keycloak and are synced to Django Groups.
