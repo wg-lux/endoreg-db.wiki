@@ -29,7 +29,7 @@
 - [[Date and Time Standardization for Models]]
 ***
 ### Keycloak 
-- [[Keycloak (Endoreg-DB) - 24.09.2025]] 
+- [[Keycloak - 24.09.2025]] 
 - [[Keycloak (Lx-annotate) - 24.09.2025]]
 - [[How to Create a New Account for Keycloak + Nextcloud]]
 - [[Integration with the frontend]]
