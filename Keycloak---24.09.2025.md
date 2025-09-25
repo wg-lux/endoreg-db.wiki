@@ -163,5 +163,17 @@ Values to copy into apps
 * Assign roles directly to users (no groups)
   - Users → Role mapping tab → Switch to Realm roles tab → Search for role Assign
 
-
+## Integration In EndoregDB
+config/settings/base.py
+config/settings/dev.py
+config/settings/keycloak.py
+endoreg_db/authz/auth.py
+endoreg_db/authz/backends.py
+endoreg_db/authz/management/commands/list_routes.py
+endoreg_db/authz/middleware.py
+endoreg_db/authz/permissions.py
+endoreg_db/authz/policy.py
+endoreg_db/root_urls.py
+endoreg_db/urls/root_urls.py
+endoreg_db/utils/permissions.py
 
