@@ -23,7 +23,7 @@
    * It figures out which endpoint you’re calling (e.g., patient-list).
    * It checks policy.py to see what role is required for that endpoint.
    * If the route isn’t listed, it uses method defaults: GET=read, POST/PUT/PATCH/DELETE=write.
-   * It compares that required role to the user’s roles (synced into Django Groups from Keycloak).
+   * It compares that required role to the user’s roles (synced into Django  from Keycloak).
    * If the user has the role, it’s allowed.
    * And remember the rule: write ⇒ read (having data:write also counts as data:read).
    * If not, the request gets 403 Forbidden.
