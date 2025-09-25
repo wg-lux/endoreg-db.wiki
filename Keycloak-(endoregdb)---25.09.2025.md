@@ -1,10 +1,8 @@
-## Keycloak setup for EndoregDb + LX-Annotate
-
-KEYCLOAK_URL= **https://keycloak.endo-reg.net**
+## Keycloak setup for EndoregDb
 
 ## Step 01
 
-Realm: **EndoregDb**
+Realm : ``` EndoregDb ```
 
 why:
   - isolate ```users/roles/clients``` for this project.
@@ -12,8 +10,8 @@ why:
 how:
   - Log in to ```${KEYCLOAK_URL}``` as admin
   - Top-left realm dropdown : Create realm
-  - Name: **EndoregDb** : Create
-  - Make sure you stay in realm **EndoregDb** (not “master”) for all steps.
+  - Name: ``` EndoregDb ``` : Create
+  - Make sure you stay in realm ``` EndoregDb ``` (not **master**) for all steps.
 
 ## Step 02
 
@@ -23,10 +21,10 @@ why:
   - backend authorization policy checks these.
 
 how:
-  - Realm roles → Create role → Name: data:read → Save
-  - Realm roles → “Create role” → Name: data:write → Save
+  - Realm roles → Create role → Name: ``` data:read ```→ Save
+  - Realm roles → “Create role” → Name: ``` data:write ```→ Save
 
-note: Policy uses rule **write ⇒ read** (write grants read).
+note: Policy uses rule ```write ⇒ read``` (write grants read).
 
 
 ## Step 03
@@ -37,10 +35,10 @@ why:
   - assign roles once to a group; add users to groups later.
 
 how:
-  - Groups → “Create group” → Name: Readers → Save
-  - Groups → “Create group” → Name: Editors → Save
-  - Readers → Role mappings → “Assign role” (Realm roles tab) → select data:read → Assign
-  - Editors → Role mappings → “Assign role” → select data:write → Assign
+  - Groups → Create group → Name: Readers → Save
+  - Groups → Create group → Name: Editors → Save
+  - Readers → Role mappings → Assign role (Realm roles tab) → select ```data:read``` → Assign
+  - Editors → Role mappings → Assign role → select ```data:write``` → Assign
 
 
 ## Step 04
@@ -51,12 +49,12 @@ why:
   - validate read vs write access quickly.
 
 how:
-  - Users → “Add user” → Username: one → Create
-  - Users → one → Credentials → Set password (Temporary: OFF) → Save
-  - Users → one → Groups → “Join” → Readers   (or Role mappings → assign data:read)
+  - Users → Add user → Username → first_user/next_user  → Create
+  - Users → first_user → Credentials → Set password (Temporary: OFF) → Save
+  - Users → first_user → Groups → “Join” → Readers   (or Role mappings → assign data:read)
   - Users → “Add user” → Username: two → Create
-  - Users → two → Credentials → Set password (Temporary: OFF) → Save
-  - Users → two → Groups → “Join” → Editors   (or Role mappings → assign data:write)
+  - Users → next_user → Credentials → Set password (Temporary: OFF) → Save
+  - Users → next_user → Groups → “Join” → Editors   (or Role mappings → assign data:write)
 
 ## Step 05
 
@@ -66,7 +64,7 @@ why:
   - browser login via ```/oidc/authenticate`` with server-side session.
 
 how:
-  - Clients → “Create client”
+  - Clients → Create client
   - Client ID: endoregdb-api
   - (OIDC) → Next
   - Client authentication: ON      # Confidential client
