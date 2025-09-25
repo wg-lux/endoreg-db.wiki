@@ -7,3 +7,13 @@
 * Hybrid auth:
   - Browser sessions via mozilla-django-oidc (redirect to Keycloak for interactive login).
   - JWT Bearer tokens for the SPA via keycloak-js (PKCE).
+
+### Frontend UX goals
+
+* No extra prompts while clicking buttons; token refresh happens silently.
+* Hide/disable UI elements the user isn’t allowed to use (simple can('data:…') checks).
+* Run SPA and API on the same origin/host layout where:
+* SPA pages like /patienten load normally,
+* API lives under /api/... and is protected.
+  -   IMPORTANT: For lx-annotate, we have to look for something that follows the routes procedure which is without /api/)
+* Minimal code touch in the SPA: add a small auth bootstrap (Keycloak init), an Axios interceptor for Authorization: Bearer, and a tiny can plugin for role checks.
