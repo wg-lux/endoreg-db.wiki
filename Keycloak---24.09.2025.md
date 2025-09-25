@@ -164,16 +164,78 @@ Values to copy into apps
   - Users → Role mapping tab → Switch to Realm roles tab → Search for role Assign
 
 ## Integration In EndoregDB
-config/settings/base.py
-config/settings/dev.py
+
+Relevant Commits:
+* [First](https://github.com/wg-lux/endoreg-db/commit/3187436ab8839113b1f214d73ef5c4941c8b7708#diff-2ff0f1a98015269a438a4996dfaa3044f7e75d74a1c41564affe6f00bef0e54a)
+* [Second](https://github.com/wg-lux/endoreg-db/commit/c74d067ebb05891a07f77ceb12aa22b2200ebb5b)
+
+Paths:
+```
 config/settings/keycloak.py
-endoreg_db/authz/auth.py
+
+* Declared all Keycloak/OIDC constants: KEYCLOAK_BASE_URL, KEYCLOAK_REALM, OIDC_RP_CLIENT_ID/SECRET.
+* Set explicit provider endpoints (auth/token/userinfo/jwks), scopes, OIDC_RP_SIGN_ALGO="RS256", SSL verify flag, logout endpoints, and OIDC_AUTH_REQUEST_EXTRA_PARAMS={"prompt":"login"}.
+* Exposed EXTRA_INSTALLED_APPS (mozilla_django_oidc) and EXTRA_MIDDLEWARE (LoginRequiredForAPIsMiddleware) for dev settings to import.
+
+config/settings/dev.py
+
+* Imported keycloak.py and merged its extras into INSTALLED_APPS and MIDDLEWARE.
+* Set auth backends: KeycloakOIDCBackend (browser OIDC) + Django model backend.
+* Set DRF defaults to SessionAuthentication + KeycloakJWTAuthentication and global permission to your PolicyPermission (and in your “looser” dev settings you later overrode to AllowAny, which is why DEBUG showed everything).
+* Passed through all OIDC settings from keycloak.py (login URLs, endpoints, flags).
+
+config/settings/base.py
+
+* Kept the common Django/DRF baseline used by all envs (apps, middleware, REST base config).
+* Ensured Session + Auth middleware are present so OIDC session logins work.
+* (No Keycloak logic here; it’s the foundation that dev.py extends.)
+
 endoreg_db/authz/backends.py
-endoreg_db/authz/management/commands/list_routes.py
+
+* Implemented KeycloakOIDCBackend (extends mozilla-django-oidc) for browser logins.
+* On login: creates/updates the Django user and syncs Keycloak realm roles into Django Groups (reads both roles and realm_access.roles claims).
+* Result: user’s Group names exactly mirror their Keycloak realm roles.
+
+endoreg_db/authz/auth.py
+
+* Implemented KeycloakJWTAuthentication for API clients (Bearer token).
+* Validates RS256 JWTs against the realm JWKS; maps the token’s subject/username to a Django user.
+* This is what lets the Vue SPA call /api/* with an Authorization: Bearer token instead of a browser session.
+
 endoreg_db/authz/middleware.py
-endoreg_db/authz/permissions.py
+
+* LoginRequiredForAPIsMiddleware: for browser hits to /api/* without a session, redirect to /oidc/authenticate/?next=<original>.
+* If request has Authorization: Bearer …, it doesn’t redirect (API clients get 401/403 from DRF instead).
+* Adds ?next= so the user returns to the original API after successful login.
+
 endoreg_db/authz/policy.py
-endoreg_db/root_urls.py
-endoreg_db/urls/root_urls.py
+
+* Central route→role policy (what needs data:read vs data:write), including:
+* patient-list → data:write (list)
+* patient-detail / check_pe_exist → data:read
+* Anonymization & media-mgmt endpoints (read vs write split)
+* PatientExamination endpoints (read for GET, write for create/mutations)
+* Fallback by HTTP method (GET→read, POST/PUT/PATCH/DELETE→write).
+* satisfies() enforces write ⇒ read (write grants read, not vice-versa).
+
+endoreg_db/authz/permissions.py
+
+* PolicyPermission: reads the current DRF route name and enforces policy.py using the user’s Django Group names (synced from Keycloak).
+* Integrates with is_debug_mode() to allow everything in your “open” dev settings (that’s what caused reads to pass earlier). In your secure dev settings you switched this off so policy is enforced.
+
 endoreg_db/utils/permissions.py
+
+* Implemented is_debug_mode() (checks env + settings + pytest) and logs clearly whether auth is disabled.
+* (You used this to quickly verify why DEBUG was bypassing auth and later created a secure variant where it doesn’t.)
+
+endoreg_db/authz/management/commands/list_routes.py
+
+* Management command to list DRF route names so you can map them in policy.py accurately.
+* Helps avoid guessing "<basename>-list" / "<basename>-detail" names.
+* endoreg_db/root_urls.py and endoreg_db/urls/root_urls.py
+* Centralized API URL registration (DRF router + function/class endpoints) with stable names used by policy.py.
+
+In  host project (lx_annotate.urls),  include these under the /api/ prefix so the SPA routes (e.g. /patienten) and API routes (e.g. /api/patients/) don’t clash
+
+```
 
