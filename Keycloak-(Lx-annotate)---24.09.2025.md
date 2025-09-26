@@ -15,7 +15,7 @@
 * Run SPA and API on the same origin/host layout where:
 * SPA pages like /patienten load normally,
 * API lives under /api/... and is protected.
-  >  -   **_IMPORTANT: For lx-annotate, we have to look for something that follows the routes procedure which is without /api/)_**
+  >  -   **_IMPORTANT: For lx-annotate, we have to look for something that follows the routes procedure which are without /api/)_**
 * Minimal code touch in the SPA: add a small auth bootstrap (Keycloak init), an Axios interceptor for Authorization: Bearer, and a tiny can plugin for role checks.
 
 ### Approach to implement
