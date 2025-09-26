@@ -1,9 +1,9 @@
 ## Keycloak setup for EndoregDb
 
 ### Glossary
-### Keycloak / OIDC glossary for **EndoregDb + LX-Annotate**
+### Keycloak / OIDC glossary for **EndoregDb **
 
-| Concept (Abbrev)                                  | Plain meaning                                                                           | How it’s used here (EndoregDb + LX-Annotate)                                                                             |
+| Concept (Abbrev)                                  | Plain meaning                                                                           | How it’s used here (EndoregDb)                                                                             |
 | ------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | OpenID Connect (**OIDC**)                         | Identity layer on top of OAuth2. Proves **who** the user is and returns basic profile.  | Keycloak is the OIDC provider. Django uses **mozilla-django-oidc** for browser login; the SPA gets tokens from Keycloak. |
 | OAuth2 **Authorization Code** flow                | Redirect-based login: app → Keycloak → back with a one-time code → exchange for tokens. | Used by mozilla-django-oidc at `/oidc/authenticate/` → `/oidc/callback/` to create a Django session.                     |
