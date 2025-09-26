@@ -3,10 +3,6 @@
 ## Table of Contents
 <a id="toc"></a>
 
-<details>
-  <summary>📑 SHOW</summary>
-
-
 - [Keycloak setup for EndoregDb](#keycloak-setup-for-endoregdb)
   - [Glossary](#glossary)
   - [Mini flow (one-liners)](#mini-flow-one-liners)
@@ -20,10 +16,12 @@
   - [How it works](#how-it-works)
   - [How endoreg-db enforces roles](#how-endoreg-db-enforces-those-roles-on-every-api-request)
 
-</details>
 
-### Glossary
+### Glossary Table
 ### Keycloak / OIDC glossary for **EndoregDb **
+
+<details>
+  <summary>📑 SHOW</summary>
 
 | Concept (Abbrev)                                  | Plain meaning                                                                           | How it’s used here (EndoregDb)                                                                             |
 | ------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
@@ -61,7 +59,7 @@
 | **Axios** Bearer interceptor                      | Adds token to every request automatically.                                              | Implemented in `frontend/src/auth/http.(ts \| js)`.                                                                      |
 | `CanPlugin` (UI gating)                           | Tiny Vue plugin to enable/disable UI by role.                                           | Hides/disables buttons/sections; backend still enforces via policy.                                                      |
 
----
+
 
 ### Mini flow (one-liners)
 
@@ -70,6 +68,9 @@
 | Browser → `/api/*` (no token)          | Middleware sees no session/Bearer → redirect to Keycloak (`/oidc/authenticate/`) → back to `/oidc/callback/` → Django session set.                       |
 | SPA/API client → `/api/*` (with token) | Sends `Authorization: Bearer <JWT>` → `KeycloakJWTAuthentication` verifies JWT via JWKS → request authenticated (no redirects).                          |
 | Every request → authorization          | `PolicyPermission` resolves route name → required role from policy (or method fallback) → checks against user’s roles (write ⇒ read) → allow or **403**. |
+
+
+</details>
 
 ---
 
@@ -487,6 +488,9 @@ In  host project (lx_annotate.urls),  include these under the /api/ prefix so th
 
 ## How endoreg-db enforces those roles on every /api/* request
 
+<details>
+  <summary>📑 Summary Table</summary>
+
 | Stage                         | File(s) / Component(s)                                                                 | What happens                                                                                                                                                                                                                                           |
 | ----------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **FIRST: Settings**           |                                                                                         |                                                                                                                                                                                                                                                        |
@@ -504,6 +508,7 @@ In  host project (lx_annotate.urls),  include these under the /api/ prefix so th
 | Policy map + helpers          | `endoreg_db/authz/policy.py`                                                            | - Explicit **route → role** map, e.g.<br>```bash<br>REQUIRED_ROLES.update({<br>  "patient-list":   "data:write",  # GET /api/patients/<br>  "patient-detail": "data:read",   # GET /api/patients/{id}/<br>  "check_pe_exist": "data:read",<br>  # anonymization & examination routes, etc...<br>})<br>```<br>- `satisfies(user_roles, needed)` implements write implies read. |
 | Debug bypass                  | `endoreg_db/utils/permissions.py::is_debug_mode()`                                     | Controls whether auth is bypassed in a “loose” debug config.<br>In our secure dev/prod settings, this is **off**, so `PolicyPermission` is enforced.                                                                                                    |
 
+</details>
 
 ### FIRST: Settings
 
