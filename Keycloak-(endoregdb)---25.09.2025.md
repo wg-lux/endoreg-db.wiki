@@ -1,5 +1,32 @@
 ## Keycloak setup for EndoregDb
 
+
+## Table of Contents
+
+- [Keycloak setup for EndoregDb](#keycloak-setup-for-endoregdb)
+  - [Glossary](#glossary)
+  - [Mini flow (one-liners)](#mini-flow-one-liners)
+  - [Introduction](#introduction)
+    - [Approach](#approach)
+    - [Flow](#flow)
+  - [Required Dependencies](#required-dependencies)
+  - [To Run](#to-run)
+  - [To Clear the session](#to-clear-the-session)
+  - [Step 01: Realm](#step-01)
+  - [Step 02: Realm Roles](#step-02)
+  - [Step 03: Groups (Optional but recommended)](#step-03)
+  - [Step 04: Users](#step-04)
+  - [Step 05: Backend Client (Django session login)](#step-05)
+  - [Step 06: Frontend SPA Client (Vue + keycloak-js + PKCE)](#step-06-late)
+  - [Step 07: Protocol Mapper “roles”](#step-07)
+  - [Step 09: Values to copy into apps](#step-09)
+  - [Keycloak: create roles, users, and assign roles (no groups)](#keycloak-create-roles-users-and-assign-roles-no-groups)
+  - [Integration In EndoregDB](#integration-in-endoregdb)
+  - [How to secure a new route](#how-to-secure-a-new-route)
+  - [How it works](#how-it-works)
+  - [How endoreg-db enforces those roles on every /api/* request](#how-endoreg-db-enforces-those-roles-on-every-apirequest)
+
+
 ### Glossary
 ### Keycloak / OIDC glossary for **EndoregDb **
 
