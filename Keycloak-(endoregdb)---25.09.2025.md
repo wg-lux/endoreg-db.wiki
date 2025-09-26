@@ -505,9 +505,9 @@ In  host project (lx_annotate.urls),  include these under the /api/ prefix so th
 
 ## THIRD : Authorization (the policy check)
 
-- endoreg_db/authz/permissions.py::PolicyPermission
+- ``` endoreg_db/authz/permissions.py::PolicyPermission ```
   - Gets the route name for the current view (resolver_match.url_name).
-  - Looks up the required role in endoreg_db/authz/policy.py::REQUIRED_ROLES.If not listed, it falls back to DEFAULT_ROLE_BY_METHOD:
+  - Looks up the required role in ``` endoreg_db/authz/policy.py::REQUIRED_ROLES ``` .If not listed, it falls back to **DEFAULT_ROLE_BY_METHOD**:
     - GET/HEAD/OPTIONS -> data:read
     - POST/PUT/PATCH/DELETE -> data:write
   - Reads the user’s roles from their Django Groups (synced from Keycloak).
