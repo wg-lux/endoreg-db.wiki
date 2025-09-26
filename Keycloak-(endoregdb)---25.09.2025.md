@@ -18,12 +18,9 @@
   - [Integration In EndoregDB](#integration-in-endoregdb)
   - [How to secure a new route](#how-to-secure-a-new-route)
   - [How it works](#how-it-works)
-  - [How endoreg-db enforces roles](#how-endoreg-db-enforces-those-roles-on-every-apirequest)
+  - [How endoreg-db enforces roles](#how-endoreg-db-enforces-those-roles-on-every-api-request)
 
 </details>
-
-
-
 
 ### Glossary
 ### Keycloak / OIDC glossary for **EndoregDb **
@@ -73,8 +70,6 @@
 | Browser → `/api/*` (no token)          | Middleware sees no session/Bearer → redirect to Keycloak (`/oidc/authenticate/`) → back to `/oidc/callback/` → Django session set.                       |
 | SPA/API client → `/api/*` (with token) | Sends `Authorization: Bearer <JWT>` → `KeycloakJWTAuthentication` verifies JWT via JWKS → request authenticated (no redirects).                          |
 | Every request → authorization          | `PolicyPermission` resolves route name → required role from policy (or method fallback) → checks against user’s roles (write ⇒ read) → allow or **403**. |
-
-
 
 
 ### Introduction
