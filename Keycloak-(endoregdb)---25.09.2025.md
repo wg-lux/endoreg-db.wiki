@@ -221,6 +221,9 @@ how:
   - Client Secret: ```Generate```
   - Clients → endoregdb-api → Credentials → copy the ```Client secret```
   - Keep default token signing algorithm ```RS256```.
+    - ```RS256 :``` RS256 is the signing algorithm Keycloak uses for our **ID/Access tokens**. It’s **RSA + SHA-256 **(asymmetric crypto): 
+       - Keycloak signs each JWT with its private key, and our backend verifies that signature using Keycloak’s public key (fetched from the realm’s JWKS URL). In our project this matters because it lets Django (via mozilla-django-oidc for browser sessions and KeycloakJWTAuthentication for Bearer tokens) trust that a token really came from Keycloak and wasn’t altered, without sharing any secret with the backend and without calling Keycloak on every request.
+       - RS256 is a good fit for multi-service setups: keys can be rotated on the IdP (Identity Provider), multiple backends can independently validate tokens, and you avoid the pitfalls of symmetric algorithms (like HS256) where a leaked shared secret would compromise all services.
 
 
 ## Step 06 (late)
