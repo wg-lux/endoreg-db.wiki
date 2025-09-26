@@ -372,7 +372,7 @@ endoreg_db/authz/backends.py
 ```
 
 * Implemented ```KeycloakOIDCBackend``` (extends mozilla-django-oidc) for browser logins.
-* On login: creates/updates the Django user and syncs Keycloak realm roles into Django Groups (reads both roles and realm_access.roles claims).
+* On login: creates/updates the Django user and syncs Keycloak realm roles into Django  (reads both roles and realm_access.roles claims).
 * Result: user’s Group names exactly mirror their Keycloak realm roles.
 
 ```
@@ -407,7 +407,7 @@ endoreg_db/authz/policy.py
 endoreg_db/authz/permissions.py
 ```
 
-* PolicyPermission: reads the current DRF route name and enforces policy.py using the user’s Django Group names (synced from Keycloak).
+* PolicyPermission: reads the current DRF route name and enforces policy.py using the user’s Django Group/roles(we have) names (synced from Keycloak).
 * Integrates with is_debug_mode() to allow everything in your “open” dev settings (that’s what caused reads to pass earlier). In your secure dev settings you switched this off so policy is enforced.
 
 ```
@@ -479,7 +479,7 @@ In  host project (lx_annotate.urls),  include these under the /api/ prefix so th
 - DRF uses **`KeycloakJWTAuthentication`** to validate the JWT (issuer, audience, signature via JWKS).
 
 ### 3) User → roles (synced from Keycloak)
-- On OIDC login, **`KeycloakOIDCBackend`** creates/updates the Django user and **syncs Keycloak realm roles into Django Groups**.
+- On OIDC login, **`KeycloakOIDCBackend`** creates/updates the Django user and **syncs Keycloak realm roles into Django roles defined**.
 - Group names **equal** the role strings from Keycloak (e.g. `data:read`, `data:write`).
 
 ### 4) Authorization (per-route policy)
@@ -510,10 +510,10 @@ In  host project (lx_annotate.urls),  include these under the /api/ prefix so th
 | **SECOND: Login / identity**  |                                                                                         |                                                                                                                                                                                                                                                        |
 | Browser flow (session cookie) | `endoreg_db/authz/middleware.py::LoginRequiredForAPIsMiddleware`                        | If a browser hits `/api/*` **without a session** and **without `Authorization: Bearer …`**, it redirects to `/oidc/authenticate/?next=<original-url>` (from `endoreg_db/authz/middleware.py`).                                                          |
 |                               | `mozilla-django-oidc`                                                                   | Handles `/oidc/authenticate/` → Keycloak → `/oidc/callback/`.                                                                                                                                                                                           |
-|                               | `endoreg_db/authz/backends.py::KeycloakOIDCBackend`                                     | Verifies the **ID token** and creates/updates the Django user, then syncs Keycloak **realm roles into Django Groups** (names match the roles, e.g. `data:read`, `data:write`).                                                                          |
+|                               | `endoreg_db/authz/backends.py::KeycloakOIDCBackend`                                     | Verifies the **ID token** and creates/updates the Django user, then syncs Keycloak **realm roles into Django ** (names match the roles, e.g. `data:read`, `data:write`).                                                                          |
 | SPA / tools (Bearer token)    | `endoreg_db/authz/auth.py::KeycloakJWTAuthentication`                                   | Requests include `Authorization: Bearer <JWT>` from Keycloak (PKCE). Validates the JWT (issuer/audience/signature using JWKS) and maps it to a Django user (creates/updates if needed), so DRF sees an authenticated user.                               |
 | **THIRD: Authorization**      |                                                                                         |                                                                                                                                                                                                                                                        |
-| Policy enforcement            | `endoreg_db/authz/permissions.py::PolicyPermission`                                     | - Gets the **route name** for the current view (`resolver_match.url_name`).<br>- Looks up the required role in `endoreg_db/authz/policy.py::REQUIRED_ROLES`. If not listed, falls back to **DEFAULT_ROLE_BY_METHOD**:<br>  - GET/HEAD/OPTIONS → `data:read`<br>  - POST/PUT/PATCH/DELETE → `data:write`<br>- Reads the user’s roles from their Django Groups (synced from Keycloak).<br>- Uses `policy.satisfies()` to allow **“write ⇒ read”** (having `data:write` also satisfies `data:read`; the reverse is not true). |
+| Policy enforcement            | `endoreg_db/authz/permissions.py::PolicyPermission`                                     | - Gets the **route name** for the current view (`resolver_match.url_name`).<br>- Looks up the required role in `endoreg_db/authz/policy.py::REQUIRED_ROLES`. If not listed, falls back to **DEFAULT_ROLE_BY_METHOD**:<br>  - GET/HEAD/OPTIONS → `data:read`<br>  - POST/PUT/PATCH/DELETE → `data:write`<br>- Reads the user’s roles from their Django Roles mapping (synced from Keycloak).<br>- Uses `policy.satisfies()` to allow **“write ⇒ read”** (having `data:write` also satisfies `data:read`; the reverse is not true). |
 | Policy map + helpers          | `endoreg_db/authz/policy.py`                                                            | - Explicit **route → role** map, e.g.<br>```bash<br>REQUIRED_ROLES.update({<br>  "patient-list":   "data:write",  # GET /api/patients/<br>  "patient-detail": "data:read",   # GET /api/patients/{id}/<br>  "check_pe_exist": "data:read",<br>  # anonymization & examination routes, etc...<br>})<br>```<br>- `satisfies(user_roles, needed)` implements write implies read. |
 | Debug bypass                  | `endoreg_db/utils/permissions.py::is_debug_mode()`                                     | Controls whether auth is bypassed in a “loose” debug config.<br>In our secure dev/prod settings, this is **off**, so `PolicyPermission` is enforced.                                                                                                    |
 
@@ -554,7 +554,7 @@ In  host project (lx_annotate.urls),  include these under the /api/ prefix so th
 - Browser flow:
   - ```endoreg_db/authz/middleware.py::LoginRequiredForAPIsMiddleware```. If a browser hits /api/* without a session and without Authorization: ```Bearer …```, it redirects to ```/oidc/authenticate/?next=<original-url>``` (form endoreg_db/authz/middleware.py). 
   - **mozilla-django-oidc** handles ```/oidc/authenticate/ → Keycloak → /oidc/callback/```.
-  - ```endoreg_db/authz/backends.py::KeycloakOIDCBackend```, Verifies the ID token and creates/updates the Django user, then syncs Keycloak realm roles into Django Groups (names match the roles, e.g. data:read, data:write).
+  - ```endoreg_db/authz/backends.py::KeycloakOIDCBackend```, Verifies the ID token and creates/updates the Django user, then syncs Keycloak realm roles into Django roles (later make groups) (names match the roles, e.g. data:read, data:write).
 
 - SPA/tools (Bearer token, no redirect):
   - Requests include Authorization: Bearer <JWT> from Keycloak (PKCE).
