@@ -237,6 +237,25 @@ how:
  - Save
   note: Backend also supports realm_access.roles; this mapper makes “roles” uniform.
 
+ - Bit explanation of each
+
+| Setting | Meaning in Our Project |
+|---------|------------------------|
+| **Clients → Mappers (or Client scopes → Mappers)** | Place where we attach a protocol mapper so tokens issued **to that client** include extra claims. |
+| **Add mapper → “User Realm Role”** | Pulls the user’s **realm roles** from Keycloak into the token. |
+| **Name: `realm-roles`** | Just a label; no runtime effect. |
+| **Token Claim Name: `roles`** | Puts the roles under a flat `roles` array so our backend can read them uniformly. |
+| **Add to ID token: ON** | Ensures `roles` is in the **ID token** used by `mozilla-django-oidc` during browser session login. |
+| **Add to access token: ON** | Ensures `roles` is in the **access token** (Bearer JWT) that the SPA sends; DRF checks this. |
+| **Add to userinfo: ON** | Makes `roles` available via the **/userinfo** endpoint (handy for debugging/inspection). |
+| **Multivalued: ON** | Exposes `roles` as an **array** (e.g., `["data:read","data:write"]`), which our code expects. |
+| **Claim JSON Type: String** | Each role in the array is a **string**; matches our policy checks. |
+| **Save** | Persists the mapper so all new tokens for that client include `roles`. |
+| **Note (uniformity)** | We also support `realm_access.roles`, but this mapper guarantees a simple `roles` claim so **both** browser and SPA paths work the same. |
+
+
+
+
 ## Step 09
 
 ### Values to copy into apps
