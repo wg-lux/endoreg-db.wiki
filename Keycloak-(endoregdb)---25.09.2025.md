@@ -87,12 +87,12 @@
 
 #### Flow
 ##### 1. Browser hits /api/* without a token
-   *  Middleware detects no Authorization: Bearer … and no session → redirect to Keycloak (/oidc/authenticate/).
-   *  User logs in at Keycloak → redirected back to /oidc/callback/.
-   *  mozilla-django-oidc verifies tokens, creates/updates the Django user, and syncs Keycloak realm roles → Django Groups.
+   *  Middleware detects no Authorization: ```Bearer … ``` and no session → redirect to ```Keycloak (/oidc/authenticate/)```.
+   *  User logs in at Keycloak → redirected back to ```/oidc/callback/```.
+   *  ```mozilla-django-oidc``` verifies tokens, creates/updates the Django user, and syncs Keycloak realm roles.
 ##### 2. SPA / tools call the API with a token
-   * The frontend sends each API call with Authorization: Bearer <JWT> from Keycloak; the backend simply checks that token (real, unexpired, signed by your Keycloak) and, if valid, lets the request through—no redirects.
-   * PKCE just means the SPA got that token securely without storing any client secret. Proof Key for Code Exchange: SPA creates a random code_verifier, sends a hash (code_challenge) to Keycloak, and proves it later—prevents code interception.
+   * The frontend sends each API call with Authorization: ```Bearer <JWT>``` from Keycloak; the backend simply checks that token (real, unexpired, signed by your Keycloak) and, if valid, lets the request through—no redirects.
+   * ```PKCE``` just means the SPA got that token securely without storing any client secret. Proof Key for Code Exchange: SPA creates a random code_verifier, sends a hash (code_challenge) to Keycloak, and proves it later—prevents code interception.
      - PKCE : 
        - Proof Key for Code Exchange: In plain terms: it lets public apps (like our Vue SPA) do the OAuth/OIDC login safely without a client secret.
        - The SPA generates a random code_verifier and sends a hashed code_challenge to Keycloak.
@@ -116,7 +116,7 @@
 ### Required Dependencies
 
 ```  "oauth2-proxy>=1.0.11",
-    "python-jose[cryptography]>=3.5.0",
+    "python-jose[cryptography]>=3.5.0", run :  uv add python-jose\[cryptography\]
     "mozilla-django-oidc>=4.0.1 
 ```
 
@@ -333,7 +333,7 @@ how:
 * Create realm roles
 * Create users
 * Assign roles directly to users (no groups)
-  - Users → Role mapping tab → Switch to Realm roles tab → Search for role Assign
+  - Users → Role mapping tab -> Switch to Realm roles tab → Search for role Assign
 
 ## Integration In EndoregDB
 
@@ -521,7 +521,7 @@ In  host project (lx_annotate.urls),  include these under the /api/ prefix so th
 
 ### FIRST: Settings
 
-#### config/settings/keycloak.py
+#### ```config/settings/keycloak.py```
 
 - Defines all Keycloak coordinates (realm, client id/secret, endpoints, scopes), enables mozilla-django-oidc, and exposes:
 
@@ -530,7 +530,8 @@ In  host project (lx_annotate.urls),  include these under the /api/ prefix so th
 - EXTRA_MIDDLEWARE = ["endoreg_db.authz.middleware.LoginRequiredForAPIsMiddleware"]
 - DRF auth chain: session + JWT
 ```
-#### config/settings/dev.py
+
+#### ```config/settings/dev.py```
 - Imports the above and activates it:
   - Merges the extra app/middleware into Django
   - Sets DRF auth:
@@ -542,18 +543,18 @@ In  host project (lx_annotate.urls),  include these under the /api/ prefix so th
 
 #### config/settings/base.py
 
-- Core Django baseline (apps, middleware, REST base), and ROOT_URLCONF = 'endoreg_db.root_urls'.
+- Core Django baseline (apps, middleware, REST base), and ```ROOT_URLCONF = 'endoreg_db.root_urls' ```.
 
 #### endoreg_db/root_urls.py (+ endoreg_db/urls/root_urls.py)
 
-- Ensures the API lives under /api/… and doesn’t clash with the SPA.
+- Ensures the API lives under ```/api/…``` and doesn’t clash with the SPA.
 
 ## SECOND : Login / identity
 
 - Browser flow:
-  - endoreg_db/authz/middleware.py::LoginRequiredForAPIsMiddleware. If a browser hits /api/* without a session and without Authorization: Bearer …, it redirects to /oidc/authenticate/?next=<original-url> (form endoreg_db/authz/middleware.py). 
-  - mozilla-django-oidc handles /oidc/authenticate/ → Keycloak → /oidc/callback/.
-  - endoreg_db/authz/backends.py::KeycloakOIDCBackend, Verifies the ID token and creates/updates the Django user, then syncs Keycloak realm roles into Django Groups (names match the roles, e.g. data:read, data:write).
+  - ```endoreg_db/authz/middleware.py::LoginRequiredForAPIsMiddleware```. If a browser hits /api/* without a session and without Authorization: ```Bearer …```, it redirects to ```/oidc/authenticate/?next=<original-url>``` (form endoreg_db/authz/middleware.py). 
+  - **mozilla-django-oidc** handles ```/oidc/authenticate/ → Keycloak → /oidc/callback/```.
+  - ```endoreg_db/authz/backends.py::KeycloakOIDCBackend```, Verifies the ID token and creates/updates the Django user, then syncs Keycloak realm roles into Django Groups (names match the roles, e.g. data:read, data:write).
 
 - SPA/tools (Bearer token, no redirect):
   - Requests include Authorization: Bearer <JWT> from Keycloak (PKCE).
@@ -562,13 +563,13 @@ In  host project (lx_annotate.urls),  include these under the /api/ prefix so th
 ## THIRD : Authorization (the policy check)
 
 - ``` endoreg_db/authz/permissions.py::PolicyPermission ```
-  - Gets the route name for the current view (resolver_match.url_name).
+  - Gets the route name for the current view ```(resolver_match.url_name)```.
   - Looks up the required role in ``` endoreg_db/authz/policy.py::REQUIRED_ROLES ``` .If not listed, it falls back to **DEFAULT_ROLE_BY_METHOD**:
     - GET/HEAD/OPTIONS -> data:read
     - POST/PUT/PATCH/DELETE -> data:write
   - Reads the user’s roles from their Django Groups (synced from Keycloak).
   - Uses policy.satisfies() to allow “write ⇒ read” (having data:write also satisfies data:read; the reverse is not true).
-- endoreg_db/authz/policy.py
+- ```endoreg_db/authz/policy.py```
   - Your explicit route→role map, e.g.
   
     ```bash
@@ -580,7 +581,7 @@ In  host project (lx_annotate.urls),  include these under the /api/ prefix so th
     })
      ```
   - satisfies(user_roles, needed) implements write implies read.
-- endoreg_db/utils/permissions.py::is_debug_mode()
+- ```endoreg_db/utils/permissions.py::is_debug_mode()```
   - Controls whether auth is bypassed in a “loose” debug config.
   - In our secure dev/prod settings, this is off, so PolicyPermission is enforced.
 
