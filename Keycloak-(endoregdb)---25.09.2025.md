@@ -83,7 +83,7 @@
 
      - **OIDC** : identity layer on top of OAuth2. It lets an app verify who the user is (authentication) and get basic profile info.
      - **JWT** : JSON Web Token, a signed JSON object (header.payload.signature) that the server can verify. Bearer means “whoever has the token can use it” (so keep it secret on the client).
-     - **SPA** : 
+
 
 #### Flow
 ##### 1. Browser hits /api/* without a token
