@@ -71,6 +71,7 @@
 | SPA/API client → `/api/*` (with token) | Sends `Authorization: Bearer <JWT>` → `KeycloakJWTAuthentication` verifies JWT via JWKS → request authenticated (no redirects).                          |
 | Every request → authorization          | `PolicyPermission` resolves route name → required role from policy (or method fallback) → checks against user’s roles (write ⇒ read) → allow or **403**. |
 
+---
 
 ### Introduction
 
@@ -137,6 +138,9 @@
 })();
   
 ```
+---
+
+## Configuaration
 
 ## Step 01
 
@@ -311,6 +315,7 @@ how:
   VITE_API_BASE_URL=/api
   VITE_API_TIMEOUT=30000
 ```
+---
 
 ## Keycloak: create roles, users, and assign roles (no groups)
 
@@ -413,7 +418,7 @@ endoreg_db/authz/management/commands/list_routes.py
 
 In  host project (lx_annotate.urls),  include these under the /api/ prefix so the SPA routes (e.g. /patienten) and API routes (e.g. /api/patients/) don’t clash
 
-
+---
 
 ## How to secure a new route
 
@@ -451,8 +456,7 @@ In  host project (lx_annotate.urls),  include these under the /api/ prefix so th
     export DJANGO_DEBUG=0     
     python manage.py runserver
    ´´´
-
-   
+---
    
 ## How it works
 
@@ -479,8 +483,7 @@ In  host project (lx_annotate.urls),  include these under the /api/ prefix so th
 - **Environment wiring** (add OIDC app/middleware/backends, DRF auth/permission classes): `config/settings/dev.py`
 - **Django base** (apps, core middleware, `ROOT_URLCONF`): `config/settings/base.py`
 
-
-## How endoreg-db enforces those roles on every /api/* request
+---
 
 ## How endoreg-db enforces those roles on every /api/* request
 
@@ -569,3 +572,4 @@ In  host project (lx_annotate.urls),  include these under the /api/ prefix so th
 
 [⬆ Back to Table of Contents](#toc)
 
+---
