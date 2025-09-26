@@ -1,5 +1,57 @@
 ## Keycloak setup for EndoregDb
 
+### Glossary
+### Keycloak / OIDC glossary for **EndoregDb + LX-Annotate**
+
+| Concept (Abbrev)                                  | Plain meaning                                                                           | How it’s used here (EndoregDb + LX-Annotate)                                                                             |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| OpenID Connect (**OIDC**)                         | Identity layer on top of OAuth2. Proves **who** the user is and returns basic profile.  | Keycloak is the OIDC provider. Django uses **mozilla-django-oidc** for browser login; the SPA gets tokens from Keycloak. |
+| OAuth2 **Authorization Code** flow                | Redirect-based login: app → Keycloak → back with a one-time code → exchange for tokens. | Used by mozilla-django-oidc at `/oidc/authenticate/` → `/oidc/callback/` to create a Django session.                     |
+| **ID Token**                                      | JWT describing the user (identity claims).                                              | Used by the Django backend on OIDC callback to create/update the user.                                                   |
+| **Access Token**                                  | JWT you send to APIs as proof you’re allowed to call them.                              | The SPA sends `Authorization: Bearer <token>` to `/api/*`; DRF validates it.                                             |
+| **JWT** (JSON Web Token)                          | Signed JSON (header.payload.signature) verifiable without contacting issuer.            | Issued by Keycloak; verified server-side in `KeycloakJWTAuthentication`.                                                 |
+| **RS256**                                         | RSA + SHA-256 signature algorithm for JWTs (asymmetric, public/private keys).           | Keycloak signs tokens; DRF verifies with Keycloak’s public keys.                                                         |
+| **JWKS**                                          | JSON Web Key Set: endpoint with the issuer’s public keys.                               | DRF fetches from `…/realms/EndoregDb/protocol/openid-connect/certs` to verify signatures.                                |
+| **iss / aud**                                     | JWT claims: **issuer** and **audience**.                                                | Must match Keycloak realm as `iss` and our client as `aud` or token is rejected.                                         |
+| **Bearer** token                                  | “Whoever has the token can call the API.” Sent in `Authorization` header.               | SPA attaches it via Axios interceptor for every `/api/*` call.                                                           |
+| **SPA** (Single-Page App)                         | Frontend runs in browser, loads once, then navigates client-side.                       | **LX-Annotate** (Vue). Authenticates with Keycloak (PKCE) and calls `/api/*` with Bearer token.                          |
+| **PKCE**                                          | OAuth2 hardening for public apps (no client secret). Proves the app started the login.  | Used by `keycloak-js` so the SPA can securely obtain tokens.                                                             |
+| **keycloak-js**                                   | Official Keycloak browser SDK (login, refresh, roles).                                  | Initializes login, maintains token, exposes roles to the UI and Axios.                                                   |
+| **mozilla-django-oidc**                           | Django app implementing OIDC login/callback + token verification.                       | Powers `/oidc/authenticate/` & `/oidc/callback/`; triggers our `KeycloakOIDCBackend`.                                    |
+| DRF **SessionAuthentication**                     | Uses the Django **session cookie** for API auth.                                        | After browser OIDC login, `/api/*` requests are authenticated via session.                                               |
+| **KeycloakJWTAuthentication**                     | (Custom) DRF auth class that validates **Bearer** JWTs.                                 | Verifies issuer/audience/signature via JWKS; authenticates SPA/API clients.                                              |
+| **Realm**                                         | Namespace for users, roles, clients.                                                    | `EndoregDb` realm contains everything for this project.                                                                  |
+| **Client**                                        | An app registered in Keycloak.                                                          | `endoregdb-api` (confidential, for Django session flow) and `lxannotate-spa` (public, PKCE).                             |
+| **Redirect URI / Web Origins**                    | Allowed callback URLs / allowed origins for CORS.                                       | Must include `http://127.0.0.1:8000` (dev) for both clients.                                                             |
+| **Realm roles** vs **Client roles**               | Global vs client-scoped roles.                                                          | We use **realm roles**: `data:read`, `data:write`.                                                                       |
+| **Groups**                                        | Collections of roles assigned to many users.                                            | Optional helper (Readers = `data:read`, Editors = `data:write`).                                                         |
+| Protocol **Mapper** (“User Realm Role” → `roles`) | Copies user’s realm roles into a simple `roles` claim in tokens.                        | Added to both clients so backend/frontend can read roles uniformly.                                                      |
+| Keycloak **Sessions** / Logout                    | User’s SSO session; can be ended at IdP or via RP-initiated logout.                     | `/oidc/logout/` supported; you also documented local JS snippet to clear and redirect.                                   |
+| `REQUIRED_ROLES`                                  | Dict: **route name → required role**.                                                   | Central policy in `endoreg_db/authz/policy.py` (e.g., `patient-list: data:write`).                                       |
+| `DEFAULT_ROLE_BY_METHOD`                          | Fallback: GET/HEAD/OPTIONS→read; POST/PUT/PATCH/DELETE→write.                           | Used when a route name isn’t explicitly listed in `REQUIRED_ROLES`.                                                      |
+| `satisfies()` (write ⇒ read)                      | Having `X:write` also grants `X:read`.                                                  | Editors can read; readers cannot write.                                                                                  |
+| `PolicyPermission`                                | DRF permission that enforces the policy per request.                                    | Resolves route name, finds required role, compares with user roles (Django Groups).                                      |
+| **Route names**                                   | DRF names like `patient-list`, `patient-detail`, or `name="..."` in `path()`.           | What `PolicyPermission` uses to look up the required role.                                                               |
+| `LoginRequiredForAPIsMiddleware`                  | Redirects browsers hitting `/api/*` with **no session** and **no Bearer** to login.     | Sends to `/oidc/authenticate/?next=…`; skips redirect for token clients.                                                 |
+| `is_debug_mode()`                                 | Switch to bypass auth in “loose” dev configs.                                           | Turn **off** to enforce policy (secure dev/prod).                                                                        |
+| SPA **paths** vs API **paths**                    | UI routes (e.g., `/patienten`) vs API (e.g., `/api/patients/`).                         | Django routes the SPA fallback; DRF serves `/api/*`.                                                                     |
+| **CORS** / **CSRF**                               | Cross-origin rules / form-post protection.                                              | SPA uses **Bearer** (CORS topic). CSRF not needed for token calls.                                                       |
+| **Axios** Bearer interceptor                      | Adds token to every request automatically.                                              | Implemented in `frontend/src/auth/http.(ts \| js)`.                                                                      |
+| `CanPlugin` (UI gating)                           | Tiny Vue plugin to enable/disable UI by role.                                           | Hides/disables buttons/sections; backend still enforces via policy.                                                      |
+
+---
+
+### Mini flow (one-liners)
+
+| Step                                   | What happens                                                                                                                                             |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Browser → `/api/*` (no token)          | Middleware sees no session/Bearer → redirect to Keycloak (`/oidc/authenticate/`) → back to `/oidc/callback/` → Django session set.                       |
+| SPA/API client → `/api/*` (with token) | Sends `Authorization: Bearer <JWT>` → `KeycloakJWTAuthentication` verifies JWT via JWKS → request authenticated (no redirects).                          |
+| Every request → authorization          | `PolicyPermission` resolves route name → required role from policy (or method fallback) → checks against user’s roles (write ⇒ read) → allow or **403**. |
+
+
+
+
 ### Introduction
 
 #### Approach
@@ -90,7 +142,7 @@ how:
   - Realm roles → Create role → Name: ``` data:read ```→ Save
   - Realm roles → Create role → Name: ``` data:write ```→ Save
 
-note: Policy uses rule ```write ⇒ read``` (write grants read).
+> Note: Policy uses rule ```write ⇒ read``` (write grants read).
 
 
 ## Step 03
@@ -391,16 +443,16 @@ In  host project (lx_annotate.urls),  include these under the /api/ prefix so th
 
 ## How endoreg-db enforces those roles on every /api/* request
 
-### FIRST
+### FIRST: Settings
 
 #### config/settings/keycloak.py
 
 - Defines all Keycloak coordinates (realm, client id/secret, endpoints, scopes), enables mozilla-django-oidc, and exposes:
 
 ```bash
-EXTRA_INSTALLED_APPS = ["mozilla_django_oidc"]
-EXTRA_MIDDLEWARE = ["endoreg_db.authz.middleware.LoginRequiredForAPIsMiddleware"]
-DRF auth chain: session + JWT
+- EXTRA_INSTALLED_APPS = ["mozilla_django_oidc"]
+- EXTRA_MIDDLEWARE = ["endoreg_db.authz.middleware.LoginRequiredForAPIsMiddleware"]
+- DRF auth chain: session + JWT
 ```
 #### config/settings/dev.py
 - Imports the above and activates it:
