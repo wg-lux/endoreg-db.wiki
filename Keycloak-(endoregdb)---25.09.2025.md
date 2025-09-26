@@ -93,6 +93,12 @@
 ##### 2. SPA / tools call the API with a token
    * The frontend sends each API call with Authorization: Bearer <JWT> from Keycloak; the backend simply checks that token (real, unexpired, signed by your Keycloak) and, if valid, lets the request through—no redirects.
    * PKCE just means the SPA got that token securely without storing any client secret. Proof Key for Code Exchange: SPA creates a random code_verifier, sends a hash (code_challenge) to Keycloak, and proves it later—prevents code interception.
+     - PKCE : 
+       - Proof Key for Code Exchange: In plain terms: it lets public apps (like our Vue SPA) do the OAuth/OIDC login safely without a client secret.
+       - The SPA generates a random code_verifier and sends a hashed code_challenge to Keycloak.
+       - After login, it swaps the auth code for tokens only if it proves the original code_verifier matches the challenge.
+       - This prevents auth code interception attacks. In our setup, keycloak-js uses PKCE S256 by default.
+
 ##### 3. Authorization on every request
    * For every API request, DRF runs PolicyPermission.
    * It figures out which endpoint you’re calling (e.g., patient-list).
