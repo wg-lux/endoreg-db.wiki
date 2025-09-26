@@ -423,7 +423,7 @@ DRF auth chain: session + JWT
 ## SECOND : Login / identity
 
 - Browser flow:
-  - endoreg_db/authz/middleware.py::LoginRequiredForAPIsMiddleware. If a browser hits /api/* without a session and without Authorization: Bearer …, it redirects to /oidc/authenticate/?next=<original-url>.
+  - endoreg_db/authz/middleware.py::LoginRequiredForAPIsMiddleware. If a browser hits /api/* without a session and without Authorization: Bearer …, it redirects to /oidc/authenticate/?next=<original-url> (form endoreg_db/authz/middleware.py). 
   - mozilla-django-oidc handles /oidc/authenticate/ → Keycloak → /oidc/callback/.
   - endoreg_db/authz/backends.py::KeycloakOIDCBackend, Verifies the ID token and creates/updates the Django user, then syncs Keycloak realm roles into Django Groups (names match the roles, e.g. data:read, data:write).
 
