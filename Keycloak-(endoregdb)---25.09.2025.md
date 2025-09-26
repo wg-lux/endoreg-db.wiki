@@ -2,6 +2,7 @@
 
 
 ## Table of Contents
+<a id="table-of-contents"></a>
 
 - [Keycloak setup for EndoregDb](#keycloak-setup-for-endoregdb)
   - [Glossary](#glossary)
@@ -573,3 +574,5 @@ In  host project (lx_annotate.urls),  include these under the /api/ prefix so th
 - endoreg_db/utils/permissions.py::is_debug_mode()
   - Controls whether auth is bypassed in a “loose” debug config.
   - In our secure dev/prod settings, this is off, so PolicyPermission is enforced.
+
+[⬆ Back to Table of Contents](#table-of-contents)
