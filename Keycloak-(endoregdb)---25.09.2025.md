@@ -1,31 +1,28 @@
 ## Keycloak setup for EndoregDb
 
-
 ## Table of Contents
-<a id="table-of-contents"></a>
+<a id="toc"></a>
+
+<details>
+  <summary>📑 SHOW</summary>
+
 
 - [Keycloak setup for EndoregDb](#keycloak-setup-for-endoregdb)
   - [Glossary](#glossary)
   - [Mini flow (one-liners)](#mini-flow-one-liners)
   - [Introduction](#introduction)
-    - [Approach](#approach)
-    - [Flow](#flow)
   - [Required Dependencies](#required-dependencies)
   - [To Run](#to-run)
   - [To Clear the session](#to-clear-the-session)
-  - [Step 01: Realm](#step-01)
-  - [Step 02: Realm Roles](#step-02)
-  - [Step 03: Groups (Optional but recommended)](#step-03)
-  - [Step 04: Users](#step-04)
-  - [Step 05: Backend Client (Django session login)](#step-05)
-  - [Step 06: Frontend SPA Client (Vue + keycloak-js + PKCE)](#step-06-late)
-  - [Step 07: Protocol Mapper “roles”](#step-07)
-  - [Step 09: Values to copy into apps](#step-09)
-  - [Keycloak: create roles, users, and assign roles (no groups)](#keycloak-create-roles-users-and-assign-roles-no-groups)
+  - [Steps 01–09](#step-01)
   - [Integration In EndoregDB](#integration-in-endoregdb)
   - [How to secure a new route](#how-to-secure-a-new-route)
   - [How it works](#how-it-works)
-  - [How endoreg-db enforces those roles on every /api/* request](#how-endoreg-db-enforces-those-roles-on-every-apirequest)
+  - [How endoreg-db enforces roles](#how-endoreg-db-enforces-those-roles-on-every-apirequest)
+
+</details>
+
+
 
 
 ### Glossary
@@ -575,4 +572,5 @@ In  host project (lx_annotate.urls),  include these under the /api/ prefix so th
   - Controls whether auth is bypassed in a “loose” debug config.
   - In our secure dev/prod settings, this is off, so PolicyPermission is enforced.
 
-[⬆ Back to Table of Contents](#table-of-contents)
+[⬆ Back to Table of Contents](#toc)
+
