@@ -31,6 +31,7 @@
 ### Keycloak 
 - [[Keycloak (endoregdb) - 25.09.2025]]
 - [[Keycloak (Lx-annotate) - 24.09.2025]]
+- [[User Management Queries]]
 - [[How to Create a New Account for Keycloak + Nextcloud]]
 - [[Integration with the frontend]]
 - [[Merging Multi-User Accounts in Nextcloud // current options]]
