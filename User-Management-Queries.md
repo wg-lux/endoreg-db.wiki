@@ -4,7 +4,7 @@ Which types of users do we have?
 – Admins (full control)
 – Editors (can change data)
 
-Q2. “For each user type, what is their job in the system?”
+For each user type, what is their job in the system?”
 Example:
 “What should a doctor do in the app? See patients, add findings, change reports?
 
