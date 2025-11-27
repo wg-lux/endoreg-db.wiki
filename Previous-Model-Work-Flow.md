@@ -437,4 +437,39 @@ not actively used in ```VideoFile.predict_video()``` in our snippets.
 ### FILE: endoreg_db/models/media/video/video_file_ai.py function: ```_predict_video_pipeline(...)```
 
 
+The weights belonging to the ModelMeta chosen in _predict_video_entry().
 
+File:
+endoreg_db/models/media/video/video_file_ai.py
+
+Function:
+_predict_video_entry()
+
+code:
+ai_model = AiModel.objects.get(name=model_name)
+
+if not model_meta_version:
+    model_meta = ai_model.get_latest_version()
+else:
+    model_meta = ai_model.get_version(model_meta_version)
+
+
+That’s the ONLY logic in our entire project that chooses which weights to use.
+
+What does AiModel.get_latest_version() do?
+
+If active_meta is set → use it
+if self.active_meta is not None:
+    return self.active_meta
+
+ Otherwise → find the highest version:
+latest_version = self.metadata_versions.order_by("-version").first()
+
+
+This returns the last created ModelMeta for this AiModel.
+
+
+video.predict_video(model_name="image_multilabel_classification_colonoscopy_default")
+ONLY THIS AiModel is used for inference.
+✔ ONLY the ModelMeta attached to THIS AiModel is considered.
+✔ HuggingFace ModelMeta is ignored unless you switch the model name.
