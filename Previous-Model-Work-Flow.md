@@ -215,3 +215,15 @@ load_ai_mode_data calls l_data  uses dataloader.py
 * Handles many-to-many (labels list in a LabelSet),
 * Creates or updates objects.
 
+## Django model registry – AiModel, ModelMeta, LabelSet
+
+### ModelMeta class File: ```endoreg_db/models/metadata/model_meta.py```
+```ModelMeta``` is a Django model (database table) that stores one version of an AI model configuration:
+* which ```AiModel``` it belongs to,
+* which ```LabelSet``` it uses,
+* where the ```weights``` file is,
+* and what ```preprocessing settings (mean/std/size/etc.)``` to use.
+
+
+
+
