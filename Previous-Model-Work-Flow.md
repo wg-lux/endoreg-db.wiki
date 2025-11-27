@@ -293,3 +293,5 @@ These methods are defined on the `ModelMeta` class but **call into** `endoreg_db
 | **get_config_dict_logic(model_meta)** | Returns a complete dictionary of all configuration values: name, version, model name, labelset name, activation, weights path, mean/std, sizes, axes, batchsize, num_workers, description. Useful for debugging or API responses. |
 | **get_model_meta_by_name_version_logic(cls, meta_name, model_name, version)** | Retrieves a specific ModelMeta based on name + model + version. If version is `None`, automatically returns the *latest* version (ordered by date_created). |
 
+#### Model A – classification
+
