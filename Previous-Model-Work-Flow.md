@@ -195,19 +195,21 @@ load_ai_mode_data calls l_data  uses dataloader.py
 * Handles foreign keys (relations) and many-to-many fields.
 * So here is exactly how it works:
 
-```load_ai_model_data says: (from endoreg_db/management/commands/load_base_db_data.py)``` 
+``` endoreg_db/management/commands/load_base_db_data.py calls : load_ai_model_data ```
+
+```load_ai_model_data says: (imports two functions from endoreg_db/utils/dataloader.py)``` 
 * For ModelType : use folder endoreg_db/data/ai_model_type
 * For AiModel : use folder endoreg_db/data/ai_model
 * For ModelMeta : use folder endoreg_db/data/ai_model_meta
 * For VideoSegmentationLabel : use ai_model_video_segmentation_label
 * For VideoSegmentationLabelSet : use ai_model_video_segmentation_labelset
 
-```load_model_data_from_yaml: (from endoreg_db/management/commands/load_ai_model_data.py)```
+```load_model_data_from_yaml: (in endoreg_db/utils/dataloader.py)```
 * Goes into that folder,
 * Reads all .yaml files,
 * Sends their content to load_data_with_foreign_keys.
 
-```load_data_with_foreign_keys: (from endoreg_db/utils/dataloader.py)```
+```load_data_with_foreign_keys: (in endoreg_db/utils/dataloader.py)```
 * Turns each YAML entry into a Django database row,
 * Resolves foreign keys (labelset, model_type, etc.),
 * Handles many-to-many (labels list in a LabelSet),
