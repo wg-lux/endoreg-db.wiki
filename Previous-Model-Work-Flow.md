@@ -392,5 +392,49 @@ video_file.predict_video()
 * the pipeline uses that ai_model_meta -> ModelMeta -> AiModel
 * which in our case is the multilabel classification colonoscopy model.
 
-### Model 2 – The Hugging Face segmentation model
+### Model 2 – The Hugging Face model
+HF ID: "wg-lux/colo_segmentation_RegNetX800MF_base"
+
+Code that uses it:
+
+```python
+ModelMeta.setup_default_from_huggingface(...)
+create_model_meta_from_huggingface (management command)
+```
+
+```scripts/upload_safetensor_to_hf.py``` (for uploading weights)
+
+From the code, this model is used to:
+Download / upload ```weights``` and create ```ModelMeta``` entries.
+For Example:
+
+```yaml
+ModelMeta(
+    name="image_multilabel_classification_colonoscopy_default"  # or arch name from HF
+    version="1",
+    model=AiModel(...),
+    labelset=LabelSet(...),
+    activation="sigmoid",
+    mean="0.45211223,0.27139644,0.19264949",
+    std="0.31418097,0.21088019,0.16059452",
+    size_x=716,
+    size_y=716,
+    axes="2,0,1",
+    batchsize=16,
+    num_workers=0,
+    weights="<relative_path_to_safetensors_file>",
+)
+```
+and then 
+
+```python
+ai_model.active_meta = model_meta
+ai_model.save()
+```
+not actively used in ```VideoFile.predict_video()``` in our snippets.
+
+
+### FILE: endoreg_db/models/media/video/video_file_ai.py function: ```_predict_video_pipeline(...)```
+
+
 
