@@ -345,3 +345,52 @@ python manage.py create_model_meta_from_huggingface \
 * Upload the file to a Hugging Face model repo.
 * So later you can download the weights through Tool A.
 
+## What are the “two models”?
+### Model 1 – Your classification model (the main one)
+
+#### Database objects:
+* ```AiModel``` (from YAML), File: ```endoreg_db/data/ai_model/data.yaml```
+
+```
+- model: endoreg_db.ai_model
+  fields:
+    name: "image_multilabel_classification_colonoscopy_default"
+    description: "Image multilabel classification model"
+    model_type: "multilabel_classification"
+    video_segmentation_labelset: "colonoscopy_video_segmentation_raw"
+```
+
+* ```LabelSet``` (the labels this model predicts)
+  * File: ```endoreg_db/data/ai_model_label/label-set/data.yaml```
+  * LabelSet "multilabel_classification_colonoscopy_default" has versions with labels like: appendix, blood,  ...
+
+* ```ModelMeta``` rows for this AiModel
+  * Table/model: ```endoreg_db/models/metadata/model_meta.py```
+  * Each ModelMeta = one version of this AI model:
+    * name – e.g. "image_multilabel_classification_colonoscopy_default"
+    * version – "1",  …
+    * model – FK to AiModel
+    * labelset – FK to LabelSet
+    * weights – path to .safetensors/.pth/.pt
+    * mean, std, size_x, size_y, axes, batchsize …
+
+#### Where used in code
+```VideoFile``` has:
+
+```python
+ai_model_meta = models.ForeignKey("ModelMeta", ...)
+predict_video = _predict_video_pipeline
+```
+
+File: ```endoreg_db/models/media/video/video_file.py```
+
+So when you call:
+
+```python
+video_file.predict_video()
+```
+* the pipeline uses that ai_model_meta -> ModelMeta -> AiModel
+* which in our case is the multilabel classification colonoscopy model.
+
+### Model 2 – The Hugging Face segmentation model
+
