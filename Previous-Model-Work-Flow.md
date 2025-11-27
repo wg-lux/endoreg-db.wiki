@@ -294,4 +294,54 @@ These methods are defined on the `ModelMeta` class but **call into** `endoreg_db
 | **get_model_meta_by_name_version_logic(cls, meta_name, model_name, version)** | Retrieves a specific ModelMeta based on name + model + version. If version is `None`, automatically returns the *latest* version (ordered by date_created). |
 
 #### Model A – classification
+| Phase                         | What happens                                                                 | Files / Commands                                                                                  | Details / Notes                                                                                                                                                           |
+|-------------------------------|------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 1. Run main load command      | - You trigger the full DB setup.<br>- Django starts running sub-commands.   | - Command: `python manage.py load_base_db_data`<br>- File: `endoreg_db/management/commands/load_base_db_data.py` | - This command is an **orchestrator**.<br>- It calls many other commands in the correct order (tags, centers, labels, AI models, etc.).                                 |
+| 2. Load label + labelset data | - Label and LabelSet entries go into the DB.                                | - Command: `load_ai_model_label_data` (called from `load_base_db_data`)<br>- YAML: `endoreg_db/data/ai_model_label/label-set/data.yaml` | - Creates `LabelSet` objects like:<br>  - `name = "multilabel_classification_colonoscopy_default"`<br>  - `version = 1`, `version = 2`<br>  - `labels = [...]`.         |
+| 3. Load AiModel + ModelMeta   | - AiModel & ModelMeta definitions are loaded from YAML.                     | - Command: `load_ai_model_data` (called from `load_base_db_data`)<br>- Uses dataloader: `endoreg_db/utils/dataloader.py`<br>- YAML dirs:<br>  - `endoreg_db/data/ai_model/*.yaml`<br>  - `endoreg_db/data/ai_model_meta/*.yaml` | - Dataloader reads each `.yaml` file.<br>- For each entry with `model: endoreg_db.ai_model` → creates an `AiModel` row.<br>- For each entry with `model: endoreg_db.model_meta` → creates a `ModelMeta` row and connects FKs (AiModel, LabelSet). |
+| 4. Resulting AiModel in DB    | - Main classification model is stored.                                      | - YAML: e.g. `endoreg_db/data/ai_model/data.yaml`                                                 | - Example row:<br>  - `AiModel.name = "image_multilabel_classification_colonoscopy_default"`<br>  - `model_type = "multilabel_classification"`<br>  - `description`, etc. |
+| 5. Resulting LabelSet in DB   | - Classification labelset is stored.                                        | - YAML: `endoreg_db/data/ai_model_label/label-set/data.yaml`                                      | - Example row:<br>  - `LabelSet.name = "multilabel_classification_colonoscopy_default"`<br>  - `version = 1` (and maybe 2)<br>  - `labels = ["appendix", "polyp", ...]`. |
+| 6. Resulting ModelMeta in DB  | - One version of model config is stored.                                    | - YAML: e.g. `endoreg_db/data/ai_model_meta/default_multilabel_classification.yaml`               | - Example row:<br>  - `ModelMeta.name = "image_multilabel_classification_colonoscopy_default"`<br>  - `version = "1"`<br>  - `model` → FK to that `AiModel`<br>  - `labelset` → FK to `LabelSet("multilabel_classification_colonoscopy_default", v=1)`<br>  - `activation = "sigmoid"`<br>  - `mean`, `std`, `size_x`, `size_y`, `axes`, `batchsize`, `num_workers` set from YAML. |
+| 7. Weights field situation    | - The `weights` file path may or may not be set at this moment.            | - Model field: `ModelMeta.weights` (in `endoreg_db/models/metadata/model_meta.py`)                | - YAML mainly sets **config**, not necessarily the real weights file path.<br>- Real `.safetensors` / `.pth` can be attached later via:<br>  - HF download logic (`setup_default_from_huggingface` / `create_model_meta_from_huggingface`), or<br>  - `ModelMeta.create_from_file(...)` with a local file. |
+| 8. Choosing the active model   | - System decides which `ModelMeta` to use for predictions.                 | - Fields: `AiModel.active_meta` and `VideoFile.ai_model_meta`                                     | - Common pattern:<br>  - `AiModel.active_meta` points to the **current best ModelMeta**.<br>  - Optionally, a `VideoFile` can directly store a specific `ai_model_meta`. |
+| 9. During video prediction    | - Prediction pipeline runs on frames and uses ModelMeta config.            | - Code: `endoreg_db/models/media/video/video_file_ai.py` (function `_predict_video_pipeline`)<br>- ModelMeta helpers in `model_meta.py` / `model_meta_logic.py` | - Pipeline steps (simplified):<br>  - Get `model_meta = video_file.ai_model_meta` or `video_file.center.default_ai_model.active_meta` (implementation dependent).<br>  - Load weights: `model_meta.weights.path` → build PyTorch model.<br>  - Get dataset config: `model_meta.get_inference_dataset_config()` → mean, std, size, axes.<br>  - Get activation: `ModelMeta.get_activation_function(model_meta.activation)` → e.g. Sigmoid.<br>  - Run model on frames → get logits → apply activation → multilabel probabilities. |
+| 10. Final understanding       | - YAML = “static config + DB seeding”.<br>- HF / local weights = “real model parameters”. | - YAML files + dataloader + management commands.<br>- HF logic: `setup_default_from_huggingface`, `create_model_meta_from_huggingface`. | - YAML flow sets up **structure**: AiModel, LabelSet, ModelMeta (names, versions, normalization, shapes).<br>- Separate steps attach **weights files** and mark the correct ModelMeta as active for inference. |
+
+
+
+### HUGGING FACE
+
+#### Tool A → Bring weights FROM Hugging Face into your Django project
+
+Function: ```ModelMeta.setup_default_from_huggingface()``` Where: ```endoreg_db/models/metadata/model_meta.py``` calls
+```model_meta_logic.setup_default_from_huggingface_logic()```
+WHAT IT DOES
+* Downloads the .safetensors weights from Hugging Face.
+* Creates an AiModel if not existing.
+* Creates a ModelMeta entry:
+  * config (mean, std, activation…)
+  * labelset
+  * version number
+  * weights path
+* Saves the weights file inside your Django storage folder.
+* Makes this ModelMeta the active version for the AiModel.
+
+#### TOOL A : Management Command (Terminal-side)
+File ```endoreg_db/management/commands/create_model_meta_from_huggingface.py``` run like:
+
+```bash
+python manage.py create_model_meta_from_huggingface \
+  --model_id wg-lux/colo_segmentation_RegNetX800MF_base \
+  --model_name image_multilabel_classification_colonoscopy_default \
+  --labelset_name multilabel_classification_colonoscopy_default \
+  --meta_version 1
+
+```
+
+
+#### TOOL B : UPLOAD MODEL WEIGHTS TO HUGGING FACE file : ```scripts/upload_safetensor_to_hf.py```
+* Take a local .safetensors file on your machine.
+* Authenticate with your HF account (token).
+* Upload the file to a Hugging Face model repo.
+* So later you can download the weights through Tool A.
 
