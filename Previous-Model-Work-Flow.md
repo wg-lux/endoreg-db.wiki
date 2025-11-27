@@ -224,6 +224,72 @@ load_ai_mode_data calls l_data  uses dataloader.py
 * where the ```weights``` file is,
 * and what ```preprocessing settings (mean/std/size/etc.)``` to use.
 
+```ModelMeta: image_multilabel_classification_colonoscopy_default (v1) _for_ image_multilabel_classification_colonoscopy_default```
 
 
+#### Important fields
+
+| Field       | Type / Example                                            | Description                                                                                         |
+|------------|-----------------------------------------------------------|-----------------------------------------------------------------------------------------------------|
+| `name`     | e.g. `"image_multilabel_classification_colonoscopy_default"` | Logical name of this model metadata set (not the HF ID, but your internal model/meta name).        |
+| `version`  | e.g. `"1"`, `"2"`, `"2a"`                                 | Version identifier for this metadata configuration. Multiple versions can exist for the same model. |
+| `model`    | FK to `AiModel`                                           | Points to the **base AI model** this metadata belongs to (e.g. the colonoscopy classifier).        |
+| `labelset` | FK to `LabelSet`                                          | Points to the **set of labels** this model predicts (e.g. polyp, outside, low_quality, …).         |
+| `activation` | `"sigmoid"`, `"softmax"`, `"none"`                      | Name of the **output activation** to apply on the model logits during inference.                   |
+| `weights`  | FileField → `.safetensors` / `.pth` / `.pt` in `WEIGHTS_DIR` | File path (relative to storage) of the **model weights** file used for this version.               |
+| `mean`     | String, e.g. `"0.485,0.456,0.406"`                        | Comma-separated **mean** values used for input normalization.                                      |
+| `std`      | String, e.g. `"0.229,0.224,0.225"`                        | Comma-separated **standard deviation** values used for input normalization.                        |
+| `size_x`   | Integer (e.g. `716`)                                      | Expected input **image width** for the model.                                                       |
+| `size_y`   | Integer (e.g. `716`)                                      | Expected input **image height** for the model.                                                      |
+| `axes`     | e.g. `"CHW"` or `"2,0,1"`                                 | Desired axis order for tensors; can be symbolic or numeric, later parsed to `[int, int, int]`.     |
+| `batchsize` | Integer (e.g. `16`)                                      | Default **batch size** to use during inference.                                                     |
+| `num_workers` | Integer (e.g. `0`)                                     | Default number of **data loader workers** to use during inference.                                  |
+
+---
+
+### Manager
+
+**Class:** `ModelMetaManager`
+
+| Method                                                                 | Description                                                                                                                |
+|------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------|
+| `get_by_natural_key(name, version, model_name)`                        | Returns a `ModelMeta` by its **natural key**: `(name, version, AiModel.name)`. Used by the YAML loader / serialization.   |
+
+---
+
+### Helper methods (all delegate to `model_meta_logic.py`)
+
+These methods are defined on the `ModelMeta` class but **call into** `endoreg_db/models/metadata/model_meta_logic.py` for the actual behavior.
+
+| Method                                                                                     | Purpose                                                                                                                     |
+|-------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------|
+| `ModelMeta.create_from_file(meta_name, model_name, labelset_name, weights_file, ...)`     | Create or update a `ModelMeta` **from a local weights file** (handles versions, labelsets, copying weights, etc.).         |
+| `ModelMeta.setup_default_from_huggingface(model_id=..., labelset_name=None, ...)`         | Create a `ModelMeta` by **downloading weights from Hugging Face** and auto-filling config.                                  |
+| `ModelMeta.get_latest_version_number(meta_name, model_name)`                              | Returns highest **integer version** for a given `(meta_name, model_name)` pair.                                            |
+| `ModelMeta.get_activation_function(activation_name)` (static)                              | Returns the corresponding **PyTorch activation** (`Sigmoid`, `Softmax(dim=1)`, or `Identity`).                              |
+| `model_meta.get_inference_dataset_config()`                                               | Returns a dict with **`mean` / `std` / `size_x` / `size_y` / `axes`**, ready to configure the inference dataset.           |
+| `model_meta.get_config_dict()`                                                            | Returns **all important config fields** (name, version, model_name, labelset_name, weights_path, mean/std, size, axes, …). |
+| `ModelMeta.get_by_name_version(meta_name, model_name, version=None)`                      | Returns a specific `ModelMeta` by name + model + version, or **latest** if `version` is `None`.                            |
+| `ModelMeta.get_latest(meta_name, model_name)`                                             | Shortcut that returns the **latest** `ModelMeta` for a given name + model, via the logic function.                         |
+
+>  Summary:  
+> `ModelMeta` defines the **data structure** (fields + methods), and simply forwards most of the real work (versioning, HF download, config parsing, etc.) to the functions in `model_meta_logic.py`.
+
+
+### endoreg_db/models/metadata/model_meta_logic.py
+* This file contains the logic used by ModelMeta, not the DB fields.
+* It handles versioning, creating metadata from weights files, turning strings into numeric config, and optional Hugging Face setup.
+
+#### Function Summary
+
+| Function Name | Summary |
+|--------------|---------|
+| **get_latest_version_number_logic(cls, meta_name, model_name)** | Reads all ModelMeta entries with the same meta_name + model. Extracts version strings, converts numeric ones to integers, ignores non-numeric versions, and returns the highest version number. Used to auto-assign next version. |
+| **create_from_file_logic(cls, meta_name, model_name, labelset_name, weights_file, ...)** | Main function that creates or updates a ModelMeta entry using a *local* weights file. Handles: finding AiModel, finding LabelSet, determining version, copying the weights file into WEIGHTS_DIR, setting activation/mean/std/size/axes, saving metadata, and updating AiModel.active_meta. Registers a new model version. |
+| **setup_default_from_huggingface_logic(cls, model_id, labelset_name, ...)** | Creates a ModelMeta by downloading weights from Hugging Face. Steps: infer defaults using `infer_default_model_meta_from_hf`, download `.safetensors` using `hf_hub_download`, get/create AiModel and LabelSet, then call `create_from_file_logic` to register the model. This is how the HF segmentation model is created. |
+| **infer_default_model_meta_from_hf(model_id)** | Reads model info/tags from Hugging Face. Automatically infers: activation (sigmoid/softmax), normalization (mean/std), input size, internal model name, and description. Provides default metadata for HF model creation. |
+| **get_activation_function_logic(activation_name)** | Returns the correct PyTorch activation layer: `"sigmoid"` → `nn.Sigmoid()`, `"softmax"` → `nn.Softmax(dim=1)`, `"none"` → `nn.Identity()`. Used during inference model construction. |
+| **get_inference_dataset_config_logic(model_meta)** | Returns preprocessing configuration for inference: `{ mean[], std[], size_x, size_y, axes[] }`. Converts stored strings into usable lists and normalizes axis formats (“CHW” or “2,0,1”). Used by inference dataloader. |
+| **get_config_dict_logic(model_meta)** | Returns a complete dictionary of all configuration values: name, version, model name, labelset name, activation, weights path, mean/std, sizes, axes, batchsize, num_workers, description. Useful for debugging or API responses. |
+| **get_model_meta_by_name_version_logic(cls, meta_name, model_name, version)** | Retrieves a specific ModelMeta based on name + model + version. If version is `None`, automatically returns the *latest* version (ordered by date_created). |
 
