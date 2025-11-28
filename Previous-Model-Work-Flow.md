@@ -468,3 +468,20 @@ latest_version = self.metadata_versions.order_by("-version").first()
 * This returns the last created ```ModelMeta``` for this AiModel.
 
 
+## CURRENT FLOW SUMMARY
+* AiModel is the “model name”, like ```"image_multilabel_classification_colonoscopy_default"```.
+* ModelMeta is the ```versioned config + weights``` for that AiModel. It says:
+  * which labelset,
+  * how to preprocess images,
+  * and which weights file to load.
+* The video inference pipeline always:
+  * takes a VideoFile,
+  * picks an AiModel by name,
+  * chooses a ModelMeta (active or latest),
+  * and uses model_meta.weights to load the checkpoint.
+* Hugging Face helpers download pretrained weights and create a ModelMeta that points to those weights and set it as active_meta.
+* YAML loaders create or update AiModel / LabelSet / ModelMeta from fixture files.
+* **Problem**: they can accidentally overwrite the weights field of a HF-created ModelMeta with empty values.
+* That’s why inference is crashing now:
+  * it still uses the same ModelMeta (for our classification model),
+  * but YAML has erased its weights path, so there is no file to load.
