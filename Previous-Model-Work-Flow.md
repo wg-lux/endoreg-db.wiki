@@ -231,7 +231,7 @@ load_ai_mode_data calls l_data  uses dataloader.py
 
 | Field       | Type / Example                                            | Description                                                                                         |
 |------------|-----------------------------------------------------------|-----------------------------------------------------------------------------------------------------|
-| `name`     | e.g. `"image_multilabel_classification_colonoscopy_default"` | Logical name of this model metadata set (not the HF ID, but your internal model/meta name).        |
+| `name`     | e.g. `"image_multilabel_classification_colonoscopy_default"` | Logical name of this model metadata set (not the HF ID, but our internal model/meta name).        |
 | `version`  | e.g. `"1"`, `"2"`, `"2a"`                                 | Version identifier for this metadata configuration. Multiple versions can exist for the same model. |
 | `model`    | FK to `AiModel`                                           | Points to the **base AI model** this metadata belongs to (e.g. the colonoscopy classifier).        |
 | `labelset` | FK to `LabelSet`                                          | Points to the **set of labels** this model predicts (e.g. polyp, outside, low_quality, …).         |
@@ -311,7 +311,7 @@ These methods are defined on the `ModelMeta` class but **call into** `endoreg_db
 
 ### HUGGING FACE
 
-#### Tool A → Bring weights FROM Hugging Face into your Django project
+#### Tool A → Bring weights FROM Hugging Face into oour Django project
 
 Function: ```ModelMeta.setup_default_from_huggingface()``` Where: ```endoreg_db/models/metadata/model_meta.py``` calls
 ```model_meta_logic.setup_default_from_huggingface_logic()```
@@ -323,7 +323,7 @@ WHAT IT DOES
   * labelset
   * version number
   * weights path
-* Saves the weights file inside your Django storage folder.
+* Saves the weights file inside  Django storage folder.
 * Makes this ModelMeta the active version for the AiModel.
 
 #### TOOL A : Management Command (Terminal-side)
@@ -340,13 +340,13 @@ python manage.py create_model_meta_from_huggingface \
 
 
 #### TOOL B : UPLOAD MODEL WEIGHTS TO HUGGING FACE file : ```scripts/upload_safetensor_to_hf.py```
-* Take a local .safetensors file on your machine.
-* Authenticate with your HF account (token).
+* Take a local .safetensors file on ourr machine.
+* Authenticate with  HF account (token).
 * Upload the file to a Hugging Face model repo.
 * So later you can download the weights through Tool A.
 
 ## What are the “two models”?
-### Model 1 – Your classification model (the main one)
+### Model 1 –  classification model (the main one)
 
 #### Database objects:
 * ```AiModel``` (from YAML), File: ```endoreg_db/data/ai_model/data.yaml```
