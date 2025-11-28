@@ -485,3 +485,4 @@ latest_version = self.metadata_versions.order_by("-version").first()
 * That’s why inference is crashing now:
   * it still uses the same ModelMeta (for our classification model),
   * but YAML has erased its weights path, so there is no file to load.
+  * [Proposed Solution](https://github.com/wg-lux/endoreg-db/issues/294)
