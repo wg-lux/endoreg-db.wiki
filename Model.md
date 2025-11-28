@@ -50,6 +50,8 @@ This gives the model a sense of how often it gets labels correct during training
 ### 7. Optimizer is SGD(Stochastic Gradient Descent)), scheduler is CosineAnnealingWarmRestarts(learning rate scheduler).
   * **SGD** is the algorithm that updates the model’s weights during training so it becomes more accurate..
   * CosineAnnealingWarmRestarts slowly lowers the learning rate in a cosine shape and occasionally resets it to help the model escape bad solutions and learn better
+    * too high : model jumps around and never improves
+    * too low : model gets stuck and learns very slowly
 
 * The optimizer updates the model weights using SGD, which is simple and stable.
 * The LR scheduler slowly reduces and restarts the learning rate in a cosine pattern, which helps the model escape bad minima and improve final accuracy.
