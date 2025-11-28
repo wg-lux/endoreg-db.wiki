@@ -27,7 +27,7 @@ each entry corresponds to the probability of one label.
 ### 4. During training, each frame has a vector of ```0/1 labels``` and ```BCEWithLogitsLoss``` is used. (Why?)
 
 * Each frame’s ground-truth labels are stored in a vector like [1,0,1,0,0,...] meaning which labels are present.
-* ```BCEWithLogitsLoss``` is the standard loss for multi-label classification because it treats each label as a separate binary classification problem.
+* ```BCEWithLogitsLoss```(Binary Cross-Entropy With Logits Los) is the standard loss for multi-label classification because it treats each label as a separate binary classification problem.
 * It compares predicted scores to the real 0/1 values and calculates how wrong the model is for each label.
 * The output is one scalar number that tells how well the model fits that batch.
 
@@ -47,7 +47,9 @@ This gives the model a sense of how often it gets labels correct during training
 * These metrics show how good the model is at each label and overall.
 * This helps track the model’s performance during training.
 
-### 7. Optimizer is SGD, scheduler is CosineAnnealingWarmRestarts.
+### 7. Optimizer is SGD(Stochastic Gradient Descent)), scheduler is CosineAnnealingWarmRestarts(learning rate scheduler).
+  * **SGD** is the algorithm that updates the model’s weights during training so it becomes more accurate..
+  * CosineAnnealingWarmRestarts slowly lowers the learning rate in a cosine shape and occasionally resets it to help the model escape bad solutions and learn better
 
 * The optimizer updates the model weights using SGD, which is simple and stable.
 * The LR scheduler slowly reduces and restarts the learning rate in a cosine pattern, which helps the model escape bad minima and improve final accuracy.
