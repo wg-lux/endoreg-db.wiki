@@ -469,12 +469,12 @@ latest_version = self.metadata_versions.order_by("-version").first()
 
 
 ## CURRENT FLOW SUMMARY
-* AiModel is the “model name”, like ```"image_multilabel_classification_colonoscopy_default"```.
-* ModelMeta is the ```versioned config + weights``` for that AiModel. It says:
+* AiModel is the **model name**, like ```"image_multilabel_classification_colonoscopy_default"```.
+* ModelMeta is the ```versioned config + weights``` for that **AiModel**. It says:
   * which labelset,
   * how to preprocess images,
   * and which weights file to load.
-* The video inference pipeline always:
+* The **video inference pipeline** always:
   * takes a VideoFile,
   * picks an AiModel by name,
   * chooses a ModelMeta (active or latest),
