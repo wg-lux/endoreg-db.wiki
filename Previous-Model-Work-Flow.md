@@ -486,4 +486,4 @@ latest_version = self.metadata_versions.order_by("-version").first()
   * it still uses the same ModelMeta (for our classification model),
   * but YAML has erased its weights path, so there is no file to load.
   * [Proposed Solution](https://github.com/wg-lux/endoreg-db/issues/294)
-  * For this current issue, MOdelMEta has benn commented, Now run time model/details can be followed to proceed with inference.
+  * For this current issue, MOdelMEta has been commented, Now run time model/details can be followed to proceed with inference.
