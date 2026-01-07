@@ -57,5 +57,6 @@
 - [[Previous Model Work Flow]]
 - [[Model]]
 - [[Sandbox endoreg db created in gs-02]]
+- [[Tutorial to access server gs-02, connect with sandbox_endoregdb database and accessing entries from any GPU client]]
 ***
 
