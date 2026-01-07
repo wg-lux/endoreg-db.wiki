@@ -168,9 +168,19 @@ ssh -N -L 15432:127.0.0.1:5432 admin@gs-02
 psql "host=127.0.0.1 port=15432 dbname=endoreg_sandbox user=endoreg_sandbox_user" #You’ll be prompted for the password.
 password currently the content of this : /etc/secrets/vault/SCRT_local_password_maintenance_password
 
+```
 
+### Cross check
+```
+python manage.py shell -c
+"from django.db import connection; print(connection.settings_dict['ENGINE'], connection.settings_dict['NAME'], connection.settings_dict['PORT'])"
+```
 
+### How to switch BACK to local DB
 
+```
+exit   # close shell
+unset DEV_DB_ENGINE DEV_DB_HOST DEV_DB_PORT DEV_DB_NAME DEV_DB_USER DEV_DB_PASSWORD DEV_DB_PASSWORD_FILE
 
 ```
 
