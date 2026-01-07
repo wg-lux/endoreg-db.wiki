@@ -162,3 +162,16 @@ Notes
 - Opt-in only: no global settings changed; local SQLite or other workflows unaffected.
 - Use secure file paths for DEV_DB_PASSWORD_FILE (e.g. /etc/secrets/...).
 
+
+### Connection from any system
+```bash
+ssh -N -L 15432:127.0.0.1:5432 admin@gs-02
+psql "host=127.0.0.1 port=15432 dbname=endoreg_sandbox user=endoreg_sandbox_user" #You’ll be prompted for the password.
+password currently the content of this : /etc/secrets/vault/SCRT_local_password_maintenance_password
+
+
+
+
+
+```
+
