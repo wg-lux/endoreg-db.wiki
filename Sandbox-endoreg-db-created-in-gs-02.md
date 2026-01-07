@@ -12,7 +12,35 @@ if not DB_PASSWORD and DB_PASSWORD_FILE:
     DB_PASSWORD = Path(DB_PASSWORD_FILE).read_text(encoding="utf-8").strip()
 
 ```
+### Created ```endoreg_db/config/settings/sandbox.py```:
 
+```python 
+
+# endoreg_db/config/settings/sandbox.py
+from .dev import *  # noqa: F401,F403  (inherits dev apps + keycloak dev wiring)
+from endoreg_db.config.env import env_str
+
+# Force DB to be configured by SANDBOX_* env vars (separate from DEV_*).
+DB_ENGINE = env_str("SANDBOX_DB_ENGINE", "django.db.backends.postgresql")
+DB_NAME = env_str("SANDBOX_DB_NAME")
+DB_USER = env_str("SANDBOX_DB_USER")
+DB_PASSWORD = env_str("SANDBOX_DB_PASSWORD")
+DB_HOST = env_str("SANDBOX_DB_HOST", "127.0.0.1")
+DB_PORT = env_str("SANDBOX_DB_PORT", "5432")
+
+DATABASES = {
+    "default": {
+        "ENGINE": DB_ENGINE,
+        "NAME": DB_NAME,
+        "USER": DB_USER,
+        "PASSWORD": DB_PASSWORD,
+        "HOST": DB_HOST,
+        "PORT": DB_PORT,
+    }
+}
+
+
+```
 ### Created .env.sandbox on GPU CLIENT gc-08
 
 ```bash
@@ -38,6 +66,14 @@ ssh -N -L 15432:127.0.0.1:5432 admin@gs-02 (keep this running it looks like stuc
 ss -lntp | grep 15432
 
 ```
+
+### set the SAME password on GPU SERVER gs-02
+run ``` ssh gs-02 ```
+then run ```sudo -u postgres psql```
+then run ```\password endoreg_sandbox_user``` in ```postgres=#```
+
+
+
 
 ### Provision the database on gs-02 (server-side)
 Access the server, and create database
@@ -80,4 +116,22 @@ sudo -u postgres psql
 \dt
 
 ´´´
+
+### Confirm SSH tunnel is running
+
+```bash
+in one terminal(if nor running already):ssh -N -L 15432:127.0.0.1:5432 admin@gs-02
+
+other terminal:
+ss -lntp | grep 15432
+
+```
+### Test Django DB connection (app-level)
+
+```bash
+set -a; source .env.sandbox; set +a
+unset DEV_DB_PASSWORD
+python manage.py shell -c "from django.db import connection; connection.ensure_connection(); print('OK connected via Django')"
+
+```
 
