@@ -154,13 +154,10 @@ Verify DB on gs-02
 ssh gs-02
 sudo -u postgres psql -d endoreg_sandbox -c "\dt"
 ```
-
+## Find PostgreSQL data directory on gs-02
+Run this on gs-02: ```sudo -u postgres psql -c "SHOW data_directory;"```.
+Output  is the root directory where PostgreSQL stores all DB files.
 Notes
 - Opt-in only: no global settings changed; local SQLite or other workflows unaffected.
 - Use secure file paths for DEV_DB_PASSWORD_FILE (e.g. /etc/secrets/...).
-- Use project tooling: run commands via `uv run ...` inside the devenv shell.
-- This README is safe to commit; it documents the sandbox workflow and required environment bits.
 
-If you want, I can add:
-- a helper script to start the tunnel + source env, or
-- a small management command to sanity-check the sandbox connection.
