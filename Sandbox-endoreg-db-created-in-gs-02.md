@@ -35,7 +35,20 @@ Server (gs-02) — minimal steps
 1. ssh gs-02
 2. sudo -u postgres psql
 3. Create role and set password (follow prompts):
-   - CREATE ROLE endoreg_sandbox_user LOGIN;
+   - CREATE ROLE endoreg_sandbox_user LOGIN; But this will fail one re run so:
+
+```
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_roles WHERE rolname = 'endoreg_sandbox_user'
+  ) THEN
+    CREATE ROLE endoreg_sandbox_user LOGIN;
+  END IF;
+END $$;
+
+
+``` 
    - \password endoreg_sandbox_user
 4. Create DB:
    - sudo -u postgres psql -c "CREATE DATABASE endoreg_sandbox OWNER endoreg_sandbox_user;"
@@ -127,12 +140,13 @@ Verify & migrate (gc-08)
 ```bash
 # load env
 set -a; source .env.sandbox; set +a
+unset DEV_DB_PASSWORD
 
 # verify connection (use repo tooling)
-uv run python manage.py shell -c "from django.db import connection; connection.ensure_connection(); print('OK connected')"
+python manage.py shell -c "from django.db import connection; connection.ensure_connection(); print('OK connected')"
 
 # run migrations (creates tables on gs-02)
-uv run python manage.py migrate
+python manage.py migrate
 ```
 
 Verify DB on gs-02
