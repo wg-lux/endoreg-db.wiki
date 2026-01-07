@@ -81,7 +81,6 @@ sudo -u postgres psql -d endoreg_sandbox -c "\dt"
 Notes
 - Opt-in only: no global settings changed; local SQLite or other workflows unaffected.
 - Use secure file paths for DEV_DB_PASSWORD_FILE (e.g. /etc/secrets/...).
-- Use project tooling: run commands via `uv run ...` inside the devenv shell.
 - This README is safe to commit; it documents the sandbox workflow and required environment bits.
 
 If you want, I can add:
