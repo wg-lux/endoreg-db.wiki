@@ -259,14 +259,14 @@ postgresql endoreg_sandbox 15432
   ```
 - Check the PostgreSQL data directory : access gs-02
 
- ```
+ ```sql
 sudo -u postgres psql -c "SHOW data_directory;"
 
  ```
 
 - Each databse has unique OId, connect to databse
   
-```
+```sql
 SELECT datname, oid
 FROM pg_database
 WHERE datname = 'endoreg_sandbox';
@@ -297,7 +297,7 @@ output:
 
 - Terminate ALL connections to the sandbox DB
 
-```
+```sql
 SELECT pg_terminate_backend(pid)
 FROM pg_stat_activity
 WHERE datname = 'endoreg_sandbox'
@@ -307,7 +307,7 @@ WHERE datname = 'endoreg_sandbox'
 
 - Make a copy of databse
 
-```
+```sql
 CREATE DATABASE endoreg_sandbox_backup
 WITH TEMPLATE endoreg_sandbox;
 
