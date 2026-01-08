@@ -209,3 +209,15 @@ postgresql endoreg_sandbox 15432
 - This workflow is opt-in and non-invasive for other developers.
 - Use secure permissions for local secret files.
 - If you need, create a helper script to start the tunnel and source `.env.sandbox` (ask your admin/devops).
+
+# Example
+
+- ssh gs-02
+- sudo -u postgres psql
+- \c endoreg_sandbox
+- Database size
+  ```sql
+  SELECT
+    pg_size_pretty(pg_database_size('endoreg_sandbox')) AS database_size;
+
+  ```
