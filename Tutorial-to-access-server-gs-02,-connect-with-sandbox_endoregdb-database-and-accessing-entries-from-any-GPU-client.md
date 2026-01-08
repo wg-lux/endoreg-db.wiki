@@ -318,4 +318,15 @@ WITH TEMPLATE endoreg_sandbox;
 ```sql
 after connecting with database run
 SET synchronous_commit = OFF;
+
+It is a session variable
+
+PostgreSQL just updates an in-memory flag
+
+No disk I/O
+
+No reload
+
+No restart
+
 ```
