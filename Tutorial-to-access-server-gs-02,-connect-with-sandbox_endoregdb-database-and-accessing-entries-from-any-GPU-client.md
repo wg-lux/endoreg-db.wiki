@@ -221,3 +221,37 @@ postgresql endoreg_sandbox 15432
     pg_size_pretty(pg_database_size('endoreg_sandbox')) AS database_size;
 
   ```
+
+- See size of EACH table
+  ```sql
+  SELECT
+    relname AS table_name,
+    pg_size_pretty(pg_total_relation_size(relid)) AS total_size
+  FROM pg_catalog.pg_statio_user_tables
+  ORDER BY pg_total_relation_size(relid) DESC;
+  ```
+
+- VideoFile - first 10 rows
+  
+```
+  SELECT id, video_id, frame_number, relative_path, old_examination_id
+  FROM endoreg_db_frame
+  ORDER BY frame_number
+  LIMIT 10;
+  ```
+
+- ImageClassificationAnnotation - first 10 rows
+
+  ```
+  SELECT id, frame_id, label_id, value, annotator
+  FROM endoreg_db_imageclassificationannotation
+  ORDER BY id
+  LIMIT 10;
+  ```
+
+- AIDataSet - first 10 rows
+  
+  ```
+  SELECT id, name, dataset_type, ai_model_type, is_active
+  FROM endoreg_db_aidataset;
+  ```
