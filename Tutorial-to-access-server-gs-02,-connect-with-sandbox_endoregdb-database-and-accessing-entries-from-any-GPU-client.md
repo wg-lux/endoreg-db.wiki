@@ -255,3 +255,18 @@ postgresql endoreg_sandbox 15432
   SELECT id, name, dataset_type, ai_model_type, is_active
   FROM endoreg_db_aidataset;
   ```
+- Check the PostgreSQL data directory : access gs-02
+
+ ```
+sudo -u postgres psql -c "SHOW data_directory;"
+
+ ```
+
+- Each databse has unique OId, connect to databse
+  ```
+SELECT datname, oid
+FROM pg_database
+WHERE datname = 'endoreg_sandbox';
+
+
+  ```
