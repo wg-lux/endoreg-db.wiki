@@ -232,7 +232,9 @@ postgresql endoreg_sandbox 15432
   ```
 
 - VideoFile - first 10 rows
-  
+   endoreg_sandbox        | endoreg_sandbox_user | UTF8     | libc            | en_US.UTF-8 | en_US.UTF-8 |            |           | 
+ endoreg_sandbox_backup | postgres             | UTF8     | libc            | en_US.UTF-8 | en_US.UTF-8 |            |           | 
+
 ```
   SELECT id, video_id, frame_number, relative_path, old_examination_id
   FROM endoreg_db_frame
@@ -263,10 +265,50 @@ sudo -u postgres psql -c "SHOW data_directory;"
  ```
 
 - Each databse has unique OId, connect to databse
-  ```
+  
+```
 SELECT datname, oid
 FROM pg_database
 WHERE datname = 'endoreg_sandbox';
 
 
-  ```
+```
+
+- See who is connected to the databse
+
+```sql
+
+SELECT pid, usename, application_name, client_addr, state
+FROM pg_stat_activity
+WHERE datname = 'endoreg_sandbox';
+
+output:
+   pid   | usename  | application_name | client_addr | state 
+---------+----------+------------------+-------------+-------
+ 2363479 | postgres | psql             |             | idle
+ 2080108 | postgres | psql             |             | idle
+ 2505526 | postgres | psql             |             | idle
+ 1219037 | postgres | psql             |             | idle
+ 1221611 | postgres | psql             |             | idle
+ 1224519 | postgres | psql             |             | idle
+ 1246878 | postgres | psql             |             | idle
+
+```
+
+- Terminate ALL connections to the sandbox DB
+
+```
+SELECT pg_terminate_backend(pid)
+FROM pg_stat_activity
+WHERE datname = 'endoreg_sandbox'
+  AND pid <> pg_backend_pid();
+
+```
+
+- Make a copy of databse
+
+```
+CREATE DATABASE endoreg_sandbox_backup
+WITH TEMPLATE endoreg_sandbox;
+
+```
