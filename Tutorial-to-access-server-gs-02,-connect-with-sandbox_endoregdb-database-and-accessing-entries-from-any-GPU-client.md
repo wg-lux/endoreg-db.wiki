@@ -312,3 +312,10 @@ CREATE DATABASE endoreg_sandbox_backup
 WITH TEMPLATE endoreg_sandbox;
 
 ```
+
+- keep the data only for the current database connection, it write sin memory so it too fast
+
+```sql
+after connecting with database run
+SET synchronous_commit = OFF;
+```
