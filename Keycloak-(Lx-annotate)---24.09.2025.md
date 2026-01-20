@@ -62,9 +62,124 @@ export const useAuthKcStore = defineStore('auth_kc', {
     cap: 'page.patients.view'  // <-- capability key for UI //capabilities derived from roles/policy.
   }
 }
+// and for
+{
+  path: '/patienten/:id(\\d+)',
+  name: 'PatientenDetail',
+  component: () => import('@/views/PatientDetail.vue'),
+  props: (route) => ({ id: Number(route.params.id) }),
+  meta: {
+    description: 'Details eines Patienten.',
+    cap: 'page.patients.view'  // or more specific, e.g. 'page.patients.detail'
+  }
+}
+
 ```
 * Only users with capability ```page.patients.view``` (usually mapped from role ```data:read``` or ```data:write```) can open ```/patienten```.
 * Others are redirected to ```/``` with ```?denied=1```.
 * So ```/patienten``` is protected on two levels:
   * Backend (/api/patients) : must have correct Keycloak role.
   * Frontend (route guarding) : must have capability in auth_kc store.
+
+# Protected Patient Detail Route (Frontend)
+
+This documents how to add a protected patient detail view, hide the UI for unauthorized users, and fetch the patient from the API. Paste the snippets into the indicated files.
+
+## Backend policy (example)
+```
+"patient-detail": "data:read"  →  GET /api/patients/:id/
+```
+The backend must include capability keys (e.g. `page.patients.view` or `page.patients.detail`) in the user's capability payload and return 403 for unauthorized requests.
+
+---
+
+## Step 1 — Add protected route for detail
+
+Add this route to your router so the existing route-guard enforces capability checks:
+
+````typescript
+// filepath: frontend/src/router/index.ts
+{
+  path: '/patienten/:id(\\d+)',
+  name: 'PatientenDetail',
+  component: () => import('@/views/PatientDetail.vue'),
+  props: (route) => ({ id: Number(route.params.id) }),
+  meta: {
+    description: 'Details eines Patienten.',
+    cap: 'page.patients.view' // or 'page.patients.detail'
+  }
+}
+```
+Notes:
+
+Route guard should call something like auth.can('page.patients.view', 'GET').
+
+Step 2 — Hide the "Details" button for unauthorized users
+In your patient list, use the permission directive to hide the button:
+```
+<!-- filepath: frontend/src/views/PatientOverview.vue -->
+<tr v-for="p in patients" :key="p.id">
+  <td>{{ p.first_name }} {{ p.last_name }}</td>
+  <td>
+    <button
+      v-can="'page.patients.view:GET'"
+      @click="$router.push({ path: `/patienten/${p.id}` })"
+    >
+      Details
+    </button>
+  </td>
+</tr>
+```
+Directive behaviour example:
+```typescript
+// filepath: frontend/src/directives/can_kc.ts
+// Pseudo: hide element if not allowed
+if (!allowed) el.style.display = 'none'
+```
+Notes:
+Hiding the button is UX only. Backend must still enforce permissions.
+
+Step 3 _ API call in the detail view
+Fetch patient data and handle 403 in the detail component:
+```typescript
+// filepath: frontend/src/views/PatientDetail.vue
+<script setup lang="ts">
+import { onMounted, ref } from 'vue'
+import axios from 'axios'
+const props = defineProps<{ id: number }>()
+
+const patient = ref<any>(null)
+const error   = ref<string | null>(null)
+
+onMounted(async () => {
+  try {
+    const res = await axios.get(`/api/patients/${props.id}/`)
+    patient.value = res.data
+  } catch (e: any) {
+    if (e?.response?.status === 403) {
+      error.value = 'Sie haben keine Berechtigung, diesen Patienten zu sehen.'
+    } else {
+      error.value = 'Fehler beim Laden der Patientendaten.'
+    }
+  }
+})
+</script>
+
+<template>
+  <div>
+    <div v-if="error">{{ error }}</div>
+    <div v-else-if="patient">
+      <h2>{{ patient.first_name }} {{ patient.last_name }}</h2>
+      <!-- other fields -->
+    </div>
+    <div v-else>Loading…</div>
+  </div>
+</template>
+
+```
+Summary / Where to paste
+Router snippet → frontend/src/router/index.ts
+Patient overview button → frontend/src/views/PatientOverview.vue
+Detail view → frontend/src/views/PatientDetail.vue
+Permission directive → frontend/src/directives/can_kc.ts
+Keep the backend capability keys consistent with the meta.cap used in routes and the v-can checks. Frontend checks are UX-level; backend must enforce and return 403 for unauthorized access.
