@@ -1,3 +1,4 @@
+We have RBAC and global authentication (route-specific) too.
 In a new ViewSet add
 ```python
 # import
@@ -97,3 +98,60 @@ onMounted(async () => {
 
 ```
 
+Useful Paths:-
+Authentication:
+```python
+lx_annotate/settings_base.py
+lx_annotate/settings_dev.py
+config/settings/keycloak.py
+
+```
+OIDC routes:
+```python
+/oidc/authenticate/
+/oidc/callback/
+/oidc/logout/
+```
+
+Root URLs:
+```python
+endoreg_db/urls/root_urls.py
+```
+Auth views:
+```python
+endoreg_db/authz/views_auth.py
+```
+RBAC enforcement:
+```
+endoreg_db/authz/permissions.py
+endoreg_db/authz/policy.py
+
+```
+Authentication handling in Lx-annotate:
+```python
+frontend/src/lib/http_kc.ts
+frontend/src/utils/http_kc.ts
+
+```
+Auth state store:
+```python
+frontend/src/stores/auth_kc.ts
+```
+Auth UI gate:
+```python
+frontend/src/components/AuthCheck.vue
+```
+Login UI (fallback):
+```python
+frontend/src/components/LoginComponent.vue
+
+```
+Router (auth + RBAC UX):
+```python
+frontend/src/router/index.ts
+```
+Capabilities usage:
+```python
+frontend/src/directives/can_kc.ts
+
+```
