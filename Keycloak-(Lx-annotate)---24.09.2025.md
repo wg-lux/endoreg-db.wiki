@@ -9,8 +9,8 @@
 * Axios interceptors make sure unauthenticated users get sent to the Keycloak login page automatically (no separate SPA login).
 
 ## Example
-1. How /patienten is protected today (end-to-end).
-2. How to protect a patient detail page (e.g. /patienten/123) that uses "patient-detail": "data:read" on the backed.
+1. How ```/patienten``` is protected today (end-to-end).
+2. How to protect a patient detail page (e.g. ```/patienten/123```) that uses "patient-detail": "data:read" on the backed.
 3. What actually happens if an unauthorized user tries anyway.
 
 ```python
@@ -63,3 +63,8 @@ export const useAuthKcStore = defineStore('auth_kc', {
   }
 }
 ```
+* Only users with capability ```page.patients.view``` (usually mapped from role ```data:read``` or ```data:write```) can open ```/patienten```.
+* Others are redirected to ```/``` with ```?denied=1```.
+* So ```/patienten``` is protected on two levels:
+  * Backend (/api/patients) : must have correct Keycloak role.
+  * Frontend (route guarding) : must have capability in auth_kc store.
