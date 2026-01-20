@@ -30,7 +30,8 @@
 ***
 ### Keycloak 
 - [[Keycloak (endoregdb) - 25.09.2025]]
-- [[Keycloak (Lx-annotate) - 24.09.2025]]
+- [[Keycloak (Lx-annotate) - 19.12.2025]]
+- [[Keycloak - new ROute register]]
 - [[User Management Queries]]
 - [[How to Create a New Account for Keycloak + Nextcloud]]
 - [[Integration with the frontend]]
