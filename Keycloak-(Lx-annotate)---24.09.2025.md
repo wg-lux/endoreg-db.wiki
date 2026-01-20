@@ -1,26 +1,65 @@
-### Primary security/auth goals
+## Functionalities
 
-* Single sign-on: one Keycloak login when the SPA opens; no “double login” per action.
-* Protect every backend API under ```/api/*``` with authentication + authorization.
-* ```Role-based access control (RBAC)``` using Keycloak realm roles (data:read, data:write) with the rule write ⇒ read.
-* Per-route policy in the backend: map DRF route names (e.g., patient-list) to required roles in code.
-* Hybrid auth:
-  - Browser sessions via ```mozilla-django-oidc (redirect to Keycloak for interactive login)```.
-  - JWT Bearer tokens for the SPA via keycloak-js (PKCE).
+* Django + Keycloak handle login and roles (server side).
+* DRF + policy.py decide which API URLs are allowed for which roles, includes optional RBAC.
+* A small “bootstrap” JSON from the back-end tells the front-end what the user can do (capabilities).
+* Vue + Pinia + router + v-can directive use those capabilities to:
+   * Show/hide pages and buttons.
+   * Redirect unauthorized users away from restricted routes.
+* Axios interceptors make sure unauthenticated users get sent to the Keycloak login page automatically (no separate SPA login).
 
-### Frontend UX goals
+## Example
+1. How /patienten is protected today (end-to-end).
+2. How to protect a patient detail page (e.g. /patienten/123) that uses "patient-detail": "data:read" on the backed.
+3. What actually happens if an unauthorized user tries anyway.
 
-* No extra prompts while clicking buttons; token refresh happens silently.
-* Hide/disable UI elements the user isn’t allowed to use (simple can('data:…') checks).
-* Run SPA and API on the same origin/host layout where:
-* SPA pages like /patienten load normally,
-* API lives under ```/api/...``` and is protected.
-  >  -   **_IMPORTANT: For lx-annotate, we have to look for something that follows the routes procedure which are without /api/)_**
-* Minimal code touch in the SPA: add a small auth bootstrap (Keycloak init), an Axios interceptor for Authorization: Bearer, and a tiny can plugin for role checks.
+```python
+# libs/endoreg-db/endoreg_db/views/patient/patient.py
+class PatientViewSet(viewsets.ModelViewSet):
+    queryset = Patient.objects.all()
+    serializer_class = PatientSerializer
+    permission_classes = [IsAuthenticated, PolicyPermission]
+```
+```python
+* IsAuthenticated : tells about user must be logged in.
+* PolicyPermission : it checks route to role mapping in policy.py.
+```
+```python 
+// Global route guard : frontend/src/router/index.ts
+router.beforeEach((to, _from, next) => {
+  const cap = (to.meta as any)?.cap as string | undefined
+  if (!cap) return next()  // route without cap → always allowed
 
-### Approach to implement
+  const auth = useAuthKcStore()
+  if (!auth.loaded) return next()  // bootstrap not loaded, let AuthCheck handle UI
 
-* Keep the hybrid model approach, but have the SPA use tokens.
-* Browsers / admin pages (if you ever add them),  Django session via ```mozilla-django-oidc```.
-* ```lx-annotate SPA, keycloak-js + PKCE (public client)``` to get an Access Token and call your Django API with ```Authorization: Bearer <JWT>```.
-* Authorization stays centralized in Django via your ```route→role policy (policy.py)``` and PolicyPermission. Roles come from Keycloak and are synced to Django Groups.
+  if (auth.can(cap, 'GET')) return next()
+  return next({ path: '/', query: { denied: '1' } })  // bounce back
+})
+
+# The guard uses the Pinia store:
+// frontend/src/stores/auth_kc.ts
+export const useAuthKcStore = defineStore('auth_kc', {
+  // ...
+  actions: {
+    can(key: string, method: 'GET'|'POST'|'PUT'|'PATCH'|'DELETE'|'HEAD'|'OPTIONS' = 'GET') {
+      const composite = `${key}:${method.toUpperCase()}`
+      if (this.caps.hasOwnProperty(composite)) return !!this.caps[composite]
+      if (this.caps.hasOwnProperty(key)) return !!this.caps[key]
+      return false
+    },
+  },
+})
+```
+**whereas,Route config:**
+```python
+{
+  path: '/patienten',
+  name: 'Patienten',
+  component: () => import('@/views/PatientOverview.vue'),
+  meta: {
+    description: 'Hier können Sie alle Patienten einsehen und verwalten.',
+    cap: 'page.patients.view'  // <-- capability key for UI //capabilities derived from roles/policy.
+  }
+}
+```
