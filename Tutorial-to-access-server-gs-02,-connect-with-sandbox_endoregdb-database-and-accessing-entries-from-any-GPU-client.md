@@ -257,6 +257,33 @@ postgresql endoreg_sandbox 15432
   SELECT id, name, dataset_type, ai_model_type, is_active
   FROM endoreg_db_aidataset;
   ```
+
+- Big Query
+  - This query lists every frame file with its exact disk path that has a positive annotation (value = true) for any label belonging to labelset version 2, grouped by label and ordered by video and frame number.  
+```sql
+SELECT
+    l.id    AS label_id,
+    l.name  AS label_name,
+    f.id    AS frame_id,
+    v.id    AS video_id,
+    v.frame_dir || '/' || f.relative_path AS full_frame_path,
+    f.frame_number
+FROM endoreg_db_frame f
+JOIN endoreg_db_videofile v
+    ON v.id = f.video_id
+JOIN endoreg_db_imageclassificationannotation a
+    ON a.frame_id = f.id
+JOIN endoreg_db_label l
+    ON l.id = a.label_id
+JOIN endoreg_db_labelset_labels lsl
+    ON lsl.label_id = l.id
+JOIN endoreg_db_labelset ls
+    ON ls.id = lsl.labelset_id
+WHERE ls.version = 2
+  AND a.value = true
+ORDER BY l.id, v.id, f.frame_number;
+
+```
 - Check the PostgreSQL data directory : access gs-02
 
  ```sql
